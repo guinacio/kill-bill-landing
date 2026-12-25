@@ -68,7 +68,7 @@ window.SEAM_CARDS = {
     { id: 'where-start', keys: 'see:3 next:3 onde:2 start:4 watch:3 begin:4 recommend:4 should:2 first:1 comeco:5 comecar:5 assistir:4 ver:2 recomenda*:4 devo:2 melhor:1',
       en: 'Volume 1, then Volume 2, with a night between them if you have work in the morning. If the single-film version comes to a cinema near you, take that instead and thank me later. Do not reorder the chapters. You would be tidying somebody else\'s desk.',
       pt: 'Volume 1, depois Volume 2, com uma noite no meio se você trabalha cedo. Se a versão em um filme só passar num cinema perto de você, vá nela e me agradeça depois. Não reorganize os capítulos. Seria arrumar a mesa dos outros.' },
-    { id: 'favourite', keys: 'favourite:6 favorite:6 better:4 best:4 prefer*:5 favorit*:6 melhor:4 which:1 qual:1 gosta:3 like:2 opinion:3 opiniao:3',
+    { id: 'favourite', keys: 'favourite:6 favorite:6 better:3 best:3 prefer*:5 favorit*:6 melhor:3 volume*:1 film*:1 movie*:1 chapter*:1 capitulo*:1 one:1 gosta:3 like:2 opinion:3 opiniao:3',
       en: 'Volume 1 gets the applause and Volume 2 gets the letters. I prefer the second, because it dares to sit still, and I prefer the first when I have to stay awake. My favourite chapter is Four. A swordsmith, some quiet, and a name I could talk about until the lamp goes.',
       pt: 'O Volume 1 leva os aplausos e o Volume 2 leva as cartas. Prefiro o segundo, porque tem coragem de ficar parado, e prefiro o primeiro quando preciso ficar acordada. Meu capítulo favorito é o quatro. Um espadeiro, algum silêncio e um nome sobre o qual eu falaria até a lâmpada queimar.' },
     { id: 'third', keys: '3:4 three:3 third:5 sequel:6 trilogy:5 vol:1 tres:3 terceiro:5 continuacao:6 trilogia:5 volume:1 next:2 proximo:2',
