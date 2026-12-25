@@ -1,0 +1,169 @@
+@font-face {
+  font-family: 'Martian Mono';
+  src: url('fonts/MartianMono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+}
+@font-face { /* every glyph 0.75 em wide at full width, so the swap does not move a line */
+  font-family: 'Martian Fallback';
+  src: local('Courier New'), local('Courier'), local('Liberation Mono');
+  size-adjust: 110%;
+}
+
+:root {
+  --bezel-ink: #0e1118;
+  --engraved: #ece9df;
+  --worn: #9aa0ad;
+  --glass-lit: #f3f4ef;
+  --yellow: #ffc905;
+  --pencil: #d92a14;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bezel-ink); color: var(--engraved); -webkit-text-size-adjust: 100%; }
+body { font-family: 'Martian Mono', 'Martian Fallback', monospace; font-stretch: 75%; font-size: 14px; line-height: 1.5; }
+a { color: inherit; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h1 { font-weight: 800; font-stretch: 112.5%; line-height: 1.1; letter-spacing: -0.045em; }
+
+/* ---------- without scripts: the same ten, written out ---------- */
+
+html:not(.js) #bench { max-width: 150ch; padding: 6vh 5vw; }
+html:not(.js) h1 { font-size: clamp(28px, 6vw, 56px); }
+html:not(.js) #strips { list-style: none; padding: 0; margin: 48px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 52ch), 1fr)); gap: 10px; }
+html:not(.js) .note { background: var(--glass-lit); color: var(--bezel-ink); padding: 22px 26px 26px; height: 100%; }
+html:not(.js) .note h2 { font-stretch: 112.5%; font-weight: 800; font-size: 20px; line-height: 1.2; letter-spacing: -0.03em; }
+html:not(.js) .place { margin: 8px 0 12px; font-weight: 600; }
+html:not(.js) :is(#glass, .rail, .verdict, #live) { display: none; }
+html:not(.js) footer { color: var(--worn); }
+
+/* ---------- the bench ---------- */
+
+.js, .js body { height: 100%; }
+.js #bench { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.js #glass { position: absolute; left: 0; top: 0; display: block; }
+.js #strips { list-style: none; padding: 0; }
+.js:not(.ready) #bench { visibility: hidden; }
+
+/* The strips are drawn on the canvas; these are the things you can hold. */
+.strip { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.col .strip { width: var(--film); height: calc(var(--foot) * 1.05); margin-left: calc(var(--film) / -2); margin-top: calc(var(--foot) * -1.05); transform-origin: 50% 56.2%; }
+.row .strip { height: var(--film); width: calc(var(--foot) * 1.05); margin-top: calc(var(--film) / -2); margin-left: calc(var(--foot) * -1.05); transform-origin: 56.2% 50%; }
+.strip.held { cursor: grabbing; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.strip:focus-visible { outline: 4px solid var(--pencil); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+
+/* ---------- bezel ---------- */
+
+#ledger p { position: absolute; font-size: 12px; line-height: 16px; white-space: nowrap; color: var(--worn); }
+#ledger b { color: var(--engraved); font-weight: 700; font-stretch: 112.5%; }
+#ledger span { color: #ff6a50; font-weight: 500; }
+.col #ledger p { top: calc(var(--glass) + 15px); width: var(--pitch); text-align: center; }
+.col #ledger b { font-size: 14px; }
+.col #ledger span:not(:empty) { margin-left: 9px; }
+#vols p { position: absolute; font-size: 11px; line-height: 16px; color: var(--worn); white-space: nowrap; }
+#vols b { font-weight: 600; color: var(--engraved); }
+.col #vols p { top: calc(var(--glass) + 36px); }
+.short #vols { display: none; }
+.col #vols p:first-child { right: calc(100% - var(--start) - var(--pitch) * 5 + 12px); }
+.col #vols p:last-child { left: calc(var(--start) + var(--pitch) * 5 + 12px); }
+
+.rail { position: absolute; }
+.track { position: absolute; font-size: 14px; font-weight: 500; font-stretch: 87.5%; white-space: nowrap; pointer-events: none; color: var(--engraved); }
+.track-push { opacity: 0; }
+#block { position: absolute; color: #0c0b0b; touch-action: none; cursor: grab; will-change: transform; }
+#block.held { cursor: grabbing; }
+#block:active { scale: 0.97; }
+#block svg { display: block; width: 124px; height: 52px; }
+#block .body { fill: var(--yellow); }
+#block .slot { fill: #0c0b0b; }
+#block .grip { stroke: #0c0b0b; stroke-width: 1.4; }
+#block .pin { fill: #0c0b0b; }
+#block span { position: absolute; font-weight: 800; font-stretch: 75%; font-size: 13px; line-height: 1; letter-spacing: -0.02em; }
+.col .rail { left: 0; right: 0; top: calc(var(--glass) + 62px); height: 52px; }
+.short .rail { top: calc(var(--glass) + 38px); }
+.col .rail::before { content: ''; position: absolute; left: var(--start); right: var(--start); top: 26px; height: 2px; background: #2c323f; }
+.col #block { left: -62px; top: 0; width: 124px; height: 52px; }
+.col #block span { left: 15px; top: 19px; font-size: 14px; }
+.col .track { top: 0; line-height: 52px; background: var(--bezel-ink); padding: 0 14px 0 0; }
+.col .track-pull { left: calc(var(--start) + 143px); }
+.col .track-push { right: calc(var(--start) + 143px); padding: 0 0 0 14px; }
+@keyframes tug { 0%, 100% { translate: 0 0; } 30% { translate: 15px 0; } 52% { translate: -3px 0; } 70% { translate: 2px 0; } }
+@keyframes tug-down { 0%, 100% { translate: 0 0; } 30% { translate: 0 12px; } 52% { translate: 0 -3px; } 70% { translate: 0 2px; } }
+.col .tug { animation: tug 0.85s cubic-bezier(0.3, 0, 0.3, 1); }
+.row .tug { animation: tug-down 0.85s cubic-bezier(0.3, 0, 0.3, 1); }
+
+.col .head { position: absolute; left: var(--start); top: calc(var(--glass) + 130px); width: calc(var(--pitch) * 3); }
+.col h1 { font-size: min(23px, calc(var(--pitch) * 0.168)); white-space: nowrap; }
+.col .head p { width: calc(var(--pitch) * 2.95); font-size: clamp(11px, 0.85vw, 13px); }
+.head p { font-size: 12px; line-height: 17px; margin-top: 6px; color: var(--engraved); }
+.col .verdict { position: absolute; left: calc(var(--start) + var(--pitch) * 3); width: calc(var(--pitch) * 7); top: calc(var(--glass) + 127px); display: grid; grid-template-columns: calc(var(--pitch) * 4.7) 1fr; column-gap: calc(var(--pitch) * 0.3); }
+#remark { font-size: 15px; line-height: 20px; font-weight: 500; font-stretch: 87.5%; text-wrap: pretty; min-height: 60px; }
+.tally { font-size: 12px; line-height: 17px; color: var(--worn); }
+#tally { color: var(--engraved); font-weight: 700; }
+#undo { color: var(--engraved); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--yellow); text-underline-offset: 4px; position: relative; white-space: nowrap; }
+#undo::after { content: ''; position: absolute; inset: -14px -10px; }
+#undo[hidden] { display: none; }
+.js footer { position: absolute; color: var(--worn); font-size: 10px; line-height: 14px; }
+.col footer { left: var(--start); right: var(--start); bottom: 5px; }
+
+.col.short .head { top: calc(var(--glass) + 103px); }
+.col.short .verdict { top: calc(var(--glass) + 100px); }
+.col.short #remark { font-size: clamp(12.5px, 1.04vw, 15px); line-height: 18px; min-height: 0; }
+
+/* ---------- a strip pulled out to be read ---------- */
+
+.js .note { position: absolute; display: none; color: var(--bezel-ink); user-select: text; -webkit-user-select: text; }
+.js .note.open { display: grid; }
+.note h2 { font-weight: 800; font-stretch: 112.5%; letter-spacing: -0.045em; line-height: 1.05; text-wrap: balance; }
+.js .place { font-weight: 700; font-size: 12px; line-height: 17px; }
+.js .text { font-size: 14.5px; line-height: 23px; font-stretch: 81%; text-wrap: pretty; }
+.gate { display: block; touch-action: none; cursor: ew-resize; background: #cdd2d1; }
+.note-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 12px; line-height: 17px; }
+.lay { min-height: 44px; font-weight: 800; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--pencil); text-underline-offset: 5px; }
+.note :focus-visible { outline-color: var(--pencil); }
+@keyframes lit { from { opacity: 0; } }
+.js .note.open > * { animation: lit 0.28s 0.16s backwards; }
+.col .note { left: var(--panel-at); top: 0; width: var(--panel); height: var(--glass); align-content: center; row-gap: 14px; }
+.col .note .gate { width: 100%; height: calc(var(--glass) - 390px); min-height: 150px; max-height: 380px; margin-bottom: 8px; }
+.col .note h2 { font-size: clamp(24px, 2.3vw, 38px); }
+.short .note { grid-template-columns: 318px 1fr; column-gap: 24px; row-gap: 10px; }
+.short .note .gate { width: 318px; height: 156px; min-height: 0; grid-row: 1 / 3; margin-bottom: 6px; }
+.short .note h2 { font-size: 22px; align-self: end; }
+.short .note :is(.text, .note-foot) { grid-column: 1 / -1; }
+
+/* ---------- the bench turned: strips run across, the block runs down the right edge ---------- */
+
+.row .head { position: absolute; left: 16px; right: 12px; top: 0; height: var(--top); display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+.row h1 { font-size: clamp(18px, 4.7vw, 34px); }
+.row .head p { margin-top: 5px; font-size: 11px; line-height: 14px; }
+.row #ledger p { left: calc(var(--glass) + 1px); width: calc(var(--bezel) - var(--block-a) + 2px); text-align: center; font-size: 11px; line-height: 13px; height: 26px; margin-top: -13px; display: flex; flex-direction: column; justify-content: center; }
+.row #vols { display: none; }
+.row .rail { right: 0; top: 0; width: var(--block-a); height: 100%; }
+.row .rail::before { content: ''; position: absolute; left: 50%; margin-left: -1px; width: 2px; top: calc(var(--start) + 4px); height: calc(var(--span) - 8px); background: #2c323f; }
+.row #block { left: 1px; top: calc(var(--block-b) / -2); width: 44px; height: 96px; }
+.row #block svg { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 96px; height: 44px; transform: rotate(90deg) translate(0, -44px); }
+.row #block span { left: 0; right: 0; top: 26px; font-size: 10.5px; text-align: center; }
+.row .track { writing-mode: vertical-rl; left: 0; width: 44px; line-height: 44px; font-size: 12px; background: var(--bezel-ink); height: max-content; width: 44px; }
+.row .track-pull { top: calc(var(--start) + 108px); padding-bottom: 10px; }
+.row .track-push { bottom: calc(100% - var(--start) - var(--span) + 108px); padding-top: 10px; }
+.row .verdict { position: absolute; left: 16px; right: 14px; top: calc(100% - var(--bottom) + 10px); }
+.row #remark { font-size: 13px; line-height: 18px; min-height: 36px; font-stretch: 78%; }
+.row #how:has(~ #undo:not([hidden])) { display: none; }
+.row .tally { margin-top: 6px; font-size: 11px; line-height: 15px; }
+.row footer { left: 16px; right: 14px; bottom: 6px; font-size: 9px; line-height: 12px; }
+.row .note { left: 14px; top: var(--panel-at); height: var(--panel); width: calc(var(--glass) - 24px); align-content: center; row-gap: 9px; }
+.row .note .gate { width: min(100%, calc(var(--panel) * var(--gate-share, 0.3) * 1.95)); height: auto; aspect-ratio: 1.95; }
+.row .note h2 { font-size: clamp(18px, 4.6vw, 34px); }
+.tiny #study-line { display: none; }
+.tiny .note-foot { justify-content: flex-end; }
+.tiny .note { row-gap: 6px; }
+.tiny { --gate-share: 0.24; }
+.roomy { --gate-share: 0.44; }
+.roomy .text { font-size: 14px; line-height: 21px; }
+.row .place { font-size: 11px; line-height: 15px; }
+.row .text { font-size: 12.5px; line-height: 17.5px; font-stretch: 75%; }
+.row .note-foot { font-size: 11px; line-height: 15px; gap: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .js .note.open > *, .tug { animation: none !important; } }
