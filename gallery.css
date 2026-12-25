@@ -1,0 +1,134 @@
+/* The index of the design lab. Every row wears its concept's own type and colours, and its title does what it says
+   when you point at it. Fonts come from the concept folders; there is no script. */
+@font-face { font-family: Order; src: url(01-out-of-order/fonts/MartianMono.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+@font-face { font-family: Cut; src: url(02-one-cut/fonts/dela-gothic-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Seam; src: url(03-the-seam/fonts/anybody.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: Steps; src: url(04-five-steps/fonts/grenze-gotisch.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Archivo; src: url(05-bleep/fonts/archivo.woff2) format("woff2"); font-weight: 400 800; font-stretch: 62% 125%; font-display: swap; }
+
+:root { --edge: 24px; --text: 64px; --quick: .28s cubic-bezier(.2, .8, .2, 1); }
+* { box-sizing: border-box; }
+html { background: #f3f4ef; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: #141212; font: 500 17px/24px Archivo, Arial, sans-serif; }
+h1, p { margin: 0; font: inherit; }
+h1 { font-weight: 700; }
+i { font-style: normal; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- a row ---------- */
+
+.row { position: relative; display: block; overflow: hidden; color: inherit; text-decoration: none; }
+.no { position: absolute; left: calc(var(--edge) - var(--text)); top: 0; font: 500 17px/var(--title-line) Archivo, Arial, sans-serif; letter-spacing: 0; }
+.words { position: relative; display: block; padding-left: var(--text); }
+.title { position: relative; display: block; width: max-content; font-size: var(--size); line-height: var(--title-line); font-weight: 400; white-space: nowrap; }
+.line { display: block; }
+.row img { display: block; height: 100%; width: auto; }
+.row:focus-visible { outline: 0; }
+.row:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 4; border: 4px solid #141212; box-shadow: inset 0 0 0 4px #fff; pointer-events: none; }
+
+.order { background: #141212; color: #ffc905; }
+.order .title { font-family: Order, "Courier New", monospace; font-weight: 800; font-stretch: 112.5%; }
+.order i { display: inline-block; transition: transform var(--quick); }
+
+.cut { background: #ea3f1f; }
+.sheet { position: absolute; inset: -14px -12px; display: block; background: #f5f6f4; transition: transform var(--quick); }
+.sheet:first-child { clip-path: polygon(0 0, 86% 0, 0 64%); }
+.sheet + .sheet { clip-path: polygon(0 calc(64% - .6px), 86% -.6px, 100% 0, 100% 100%, 0 100%); }
+.cut .title { font-family: Cut, Impact, sans-serif; }
+
+.seam { --at: 198px; background: linear-gradient(90deg, #161d41 var(--at), #ede3cd 0); color: #161d41; }
+.seam .no { color: #ede3cd; }
+.seam .title { font-family: Seam, Impact, sans-serif; font-weight: 800; font-stretch: 50%; }
+.the { display: inline-block; width: calc(var(--at) - var(--text) - 8px); text-align: right; color: #ede3cd; }
+.wide { display: inline-block; color: #d4411b; transition: font-stretch var(--quick); }
+.seam .line { padding-left: calc(var(--at) - var(--text) + 16px); }
+
+.steps { background: #a9c6b7; color: #0c1915; }
+.steps .title { font-family: Steps, Georgia, serif; font-weight: 600; }
+.five { display: inline-flex; gap: .16em; margin-left: .3em; }
+.five i { width: .2em; height: .2em; border-radius: 50%; background: #b92710; transform: scale(0); transition: transform .12s; }
+
+.bleep { background: #ffdc00; }
+.bleep .title { font-family: Archivo, Arial, sans-serif; font-weight: 600; letter-spacing: -.035em; }
+.bar { position: relative; display: inline-block; }
+.bar::after { content: ""; position: absolute; inset: 9% -.06em 0; background: #141212; transform: scaleY(0); transform-origin: 50% 0; transition: transform .12s cubic-bezier(.6, 0, 1, 1); }
+
+/* ---------- pointed at ---------- */
+
+@media (hover: hover) {
+  .order:hover { background: #e8792d; color: #1a2560; }
+  .order:hover i { transform: translateX(calc(var(--d, 0) * 1ch)); }
+  .cut:hover .sheet:first-child { transform: translate(-8px, -9px); }
+  .cut:hover .sheet + .sheet { transform: translate(8px, 9px); }
+  .seam:hover .wide { font-stretch: 150%; }
+  .steps:hover .five i { transform: none; }
+  .bleep:hover .bar::after { transform: none; }
+}
+.order:focus-visible { background: #e8792d; color: #1a2560; }
+.order:focus-visible i { transform: translateX(calc(var(--d, 0) * 1ch)); }
+.cut:focus-visible .sheet:first-child { transform: translate(-8px, -9px); }
+.cut:focus-visible .sheet + .sheet { transform: translate(8px, 9px); }
+.seam:focus-visible .wide { font-stretch: 150%; }
+.steps:focus-visible .five i { transform: none; }
+.bleep:focus-visible .bar::after { transform: none; }
+.row:hover .five i:nth-child(2), .row:focus-visible .five i:nth-child(2) { transition-delay: .16s; }
+.row:hover .five i:nth-child(3), .row:focus-visible .five i:nth-child(3) { transition-delay: .32s; }
+.row:hover .five i:nth-child(4), .row:focus-visible .five i:nth-child(4) { transition-delay: .48s; }
+.row:hover .five i:nth-child(5), .row:focus-visible .five i:nth-child(5) { transition-delay: .64s; }
+
+/* ---------- wide: five bands fill the window, the one you point at opens ----------
+   Taller windows get the stack instead, because the opened pictures would grow over the words. */
+
+@media (min-width: 1000px) and (min-aspect-ratio: 4/3) {
+  body { min-height: 100svh; display: flex; flex-direction: column; }
+  header, footer { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--edge); }
+  header { height: 56px; }
+  footer { height: 40px; font-size: 15px; }
+  main { flex: 1; display: flex; flex-direction: column; }
+  .row { --size: 92px; --title-line: 90px; flex: 1 1 0; min-height: 124px; transition: flex-grow .4s cubic-bezier(.2, .8, .2, 1), background-color .2s; }
+  .row:hover, .row:focus-visible { flex-grow: 2.6; }
+  .words { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+  .sheet .words { padding-left: calc(var(--text) + 12px); }
+  .order { --size: 72px; }
+  .seam, .steps { --size: 108px; }
+  .steps .title { top: -8px; }
+  .steps .line { margin-top: 10px; }
+  .shots { position: absolute; z-index: 2; inset: 0 0 0 auto; display: flex; justify-content: flex-end; max-width: calc(100% - 530px); overflow: hidden; }
+  .shots img { flex: none; }
+}
+@media (min-width: 1000px) and (max-width: 1300px) and (min-aspect-ratio: 4/3) {
+  .row { --size: 64px; --title-line: 68px; }
+  .order { --size: 48px; }
+  .seam, .steps { --size: 80px; }
+  .line { width: 26em; }
+  .row:hover, .row:focus-visible { flex-grow: 2; }
+  .seam:hover .wide, .seam:focus-visible .wide { font-stretch: 105%; }
+}
+@media (min-width: 1700px) and (min-aspect-ratio: 4/3) {
+  .row { --size: 124px; --title-line: 122px; min-height: 160px; }
+  .order { --size: 98px; }
+  .seam, .steps { --size: 146px; }
+  .seam { --at: 252px; }
+}
+
+/* ---------- narrow: a stack, pictures under the words ---------- */
+
+@media (max-width: 999.98px), (max-aspect-ratio: 1333/1000) {
+  :root { --edge: 16px; --text: 44px; }
+  header { padding: 18px var(--edge) 16px; }
+  footer { padding: 18px var(--edge) 28px; font-size: 15px; line-height: 22px; }
+  .row { --size: clamp(52px, 15vw, 104px); --title-line: calc(var(--size) * 1.12); }
+  .order { --size: clamp(34px, 9.6vw, 72px); --title-line: calc(var(--size) * 1.4); }
+  .steps { --size: clamp(60px, 17vw, 116px); --title-line: var(--size); }
+  .words { padding: 14px var(--edge) 18px var(--text); }
+  .shots { position: relative; z-index: 2; display: flex; height: calc(100vw / 2.0621); }   /* 390/844 + 1440/900 */
+  .seam { --at: 34vw; }
+  .seam .line { padding-left: 0; margin-left: calc(var(--at) - var(--text) + 12px); }
+  /* The cut sheets hold the words here, so the row takes its height from the first of them. */
+  .sheet:first-child { position: relative; inset: auto; }
+  .sheet + .sheet { inset: 0 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { transition: none !important; }
+}
