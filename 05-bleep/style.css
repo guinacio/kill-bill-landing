@@ -1,0 +1,214 @@
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo.woff2) format('woff2');
+  font-weight: 400 800;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* The grid is a ruled pad. One margin rule; every line of every passage stands on a rule of its own, and every line
+   is numbered, blank ones too. A passage only says how big its letters are and how far apart its rules. */
+:root {
+  --yellow: #ffdc00;
+  --black: #000;
+  --white: #fff;
+  --rule: rgb(0 0 0 / .34);
+  --gutter: 76px;
+  --right: 40px;
+  --strip: 54px;
+  --measure: calc(100vw - var(--gutter) - var(--right));
+}
+
+* { box-sizing: border-box; }
+html { background: var(--yellow); color: var(--black); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font: 500 16px/1.5 Archivo, Arial, sans-serif; overflow-x: clip; }
+p, h1, ol { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; }
+ol { list-style: none; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+main { padding-top: var(--strip); }
+.setting main, .setting .strip-name { visibility: hidden; }
+
+/* ---------- strip ---------- */
+
+.strip {
+  position: fixed; inset: 0 0 auto; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  height: var(--strip); padding: 0 var(--right) 6px var(--gutter);
+  background: var(--yellow);
+}
+.strip-name { white-space: nowrap; }
+.strip-tools { display: flex; gap: 28px; }
+.tool {
+  min-height: 44px; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; cursor: pointer; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+.tool:hover { text-decoration-thickness: 3px; }
+.tool[aria-disabled=true] { opacity: .4; cursor: default; }
+/* The rule under the strip is made of the page's own bars, in order and to scale. It thins as they go. */
+.tally { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; display: flex; gap: 3px; }
+.tally i { flex: 1 1 0; background: var(--black); transform-origin: bottom; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+.tally i.gone { transform: scaleY(.17); }
+
+h1:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+
+/* ---------- ruled passages ---------- */
+
+.pass {
+  --fs: 40px; --lead: 72px; --drop: .1;      /* --drop: how far below the baseline the rule runs, in em */
+  --rise: .8; --dip: .25;                    /* how far a bar reaches above and below the baseline, in em */
+  --track: -.01em;
+  --baseline: calc(var(--lead) / 2 + var(--fs) * .334);
+  position: relative; contain: layout;
+  padding: 0 var(--right) 0 var(--gutter);
+  font-size: var(--fs); line-height: var(--lead); letter-spacing: var(--track);
+  background: linear-gradient(var(--rule) 1px, transparent 1px) 0 calc(var(--baseline) + var(--fs) * var(--drop)) / 100% var(--lead);
+}
+.pass::before { content: ''; position: absolute; inset: 0 auto 0 calc(var(--gutter) - 16px); width: 1px; background: var(--rule); }
+.numbers {
+  position: absolute; left: 0; top: 0; width: calc(var(--gutter) - 26px);
+  text-align: right; white-space: pre; font-size: 12px; letter-spacing: 0; font-weight: 500; font-feature-settings: 'tnum';
+  line-height: var(--lead); transform: translateY(calc(var(--fs) * .334 - 4px));
+}
+
+.set { position: relative; text-wrap: pretty; }
+.w { display: inline-block; }
+.is-set { white-space: pre; }
+.measuring { padding-right: .12em !important; }   /* what the bars' own side bearings will add to a line */
+.line { display: block; height: var(--lead); }
+.eol { position: absolute; left: 0; }
+
+/* ---------- a bar ---------- */
+
+.cut { background: var(--white); color: inherit; }
+.opening .cut { background: linear-gradient(var(--white) 0 0) 0 40% / 100% 74% no-repeat; }  /* the opening lines are closer together than their letters are tall */
+.piece { position: relative; display: inline-block; height: var(--lead); vertical-align: top; }
+.word { position: relative; display: inline-block; outline: 0; padding-right: calc(.02em - var(--track)); }
+.tight { --inset: .045em; }
+.lid, .piece::before {
+  position: absolute; left: var(--inset, 0);
+  top: calc(var(--baseline) - var(--fs) * var(--rise));
+  height: calc(var(--fs) * (var(--rise) + var(--dip)));
+}
+.piece::before { content: ''; right: 0; background: var(--white); visibility: hidden; }
+.piece.open::before { visibility: visible; }
+.piece:has(.word:focus-visible)::before { box-shadow: 0 0 0 4px var(--black); }   /* once lifted, focus rings the white the word stands on */
+.lid { background: var(--black); transform-origin: 50% 0; pointer-events: none; }
+.piece.up, .piece.up .lid { z-index: 3; }
+.barred .piece { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.barred .piece.up { cursor: grabbing; }
+.hold { position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0; border: 0; background: none; cursor: inherit; border-radius: 0; }
+.hold:focus-visible { outline: none; }
+.piece:has(.hold:focus-visible) .lid { box-shadow: 0 0 0 3px var(--white), 0 0 0 7px var(--black); }
+
+.flight { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+.flight i { position: absolute; left: 0; top: 0; background: var(--black); box-shadow: 0 0 0 5px var(--yellow); will-change: transform; transform-origin: 50% 0; }
+
+/* ---------- opening ---------- */
+
+.opening {
+  --peek: 62px;
+  --fs: min(calc(var(--measure) / 4.4), calc((100svh - var(--strip) - var(--peek)) / 3 / .87));
+  --lead: calc((100svh - var(--strip) - var(--peek)) / 3);
+  --drop: 0; --rise: .765; --dip: .017;
+  --track: -.035em;
+}
+/* Once lines are set by script the opening letters stand exactly on their rules. */
+.barred .opening, .honest .opening { --baseline: calc(var(--lead) - 2px); }
+.opening .measuring { padding-right: 0 !important; }
+.opening .set { max-width: 4.75em; }          /* always breaks after "name", however short the screen */
+.opening .set .line { line-height: calc(2 * (var(--lead) - 2px - var(--fs) * .334)); }
+.kid { display: inline-block; transform-origin: 0 var(--baseline); --kid-small: .17; }
+.hint, .note { position: absolute; font-size: 18px; line-height: 24px; letter-spacing: 0; }
+.hint { top: calc(var(--lead) * 2 + 18px); }
+.note { right: var(--right); bottom: 0; width: 330px; padding-bottom: 14px; }
+
+/* ---------- the rest ---------- */
+
+.name { --fs: 66px; --lead: 96px; --track: -.02em; }
+.name .set { padding: 0 0 calc(var(--lead) * 2); }
+.wedding { --fs: 40px; --lead: 72px; --track: -.01em; }
+.wedding .set { margin-left: 42%; padding-bottom: calc(var(--lead) * 2); }
+.count { --fs: min(128px, calc(var(--measure) / 10.35)); --lead: calc(var(--fs) * 1.125); --track: -.035em; }
+.count .set { text-wrap: wrap; }   /* a last line of one word is wanted here: kills three of, them */
+.list { --fs: 40px; --lead: 72px; --track: -.01em; padding-top: var(--lead); padding-bottom: calc(var(--lead) * 2); }
+.list ol { counter-reset: n; }
+.list li { counter-increment: n; position: relative; padding-left: 8.5%; }
+.list li::before { content: counter(n); position: absolute; left: 0; font-weight: 700; }
+.list b { font-weight: 700; }
+.fight { --fs: 108px; --lead: 117px; --rise: .815; --dip: .225; --track: -.025em; --right: 8px; font-stretch: 82%; }
+.fight .set { padding-bottom: calc(var(--lead)); }
+.films { --fs: 25px; --lead: 48px; padding-top: calc(var(--lead) * 2); padding-bottom: calc(var(--lead) * 3); }
+.films .set { width: 640px; }
+.kill { --fs: 25px; --lead: 48px; padding-top: calc(var(--lead) * 6); padding-bottom: calc(var(--lead) * 7); }
+.kill .set { margin-left: 42%; }
+.morning { --fs: 40px; --lead: 72px; padding-bottom: calc(var(--lead) * 2); --track: -.01em; }
+.morning .set { max-width: 820px; }
+.credits { --fs: 40px; --lead: 72px; --track: -.01em; }
+.last { --fs: min(calc(var(--measure) / 4.4), 300px); --lead: calc(var(--fs) * 1.08); --drop: 0; --rise: .76; --dip: .23; --track: -.035em; }
+.coda { --fs: 25px; --lead: 48px; padding-top: calc(var(--lead) * 2); padding-bottom: calc(var(--lead) * 2); }
+.foot { padding: 28px var(--right) 40px var(--gutter); font-size: 15px; line-height: 24px; border-top: 6px solid var(--black); }
+.foot p { max-width: 640px; }
+.foot p + p { margin-top: 8px; }
+#find { margin-left: .4em; font: inherit; }
+.foot a { color: inherit; text-underline-offset: 3px; }
+
+/* ---------- other sizes ---------- */
+
+@media (min-width: 1700px) {
+  .name { --fs: 86px; --lead: 124px; }
+  .wedding, .list, .morning, .credits { --fs: 50px; --lead: 88px; }
+  .count { --fs: 166px; --lead: 184px; }
+  .fight { --fs: 142px; --lead: 153px; }
+  .films, .kill, .coda { --fs: 30px; --lead: 56px; }
+  .films .set { width: 780px; }
+  .morning .set { max-width: 1000px; }
+  .last { --fs: 380px; }
+}
+
+@media (max-width: 1100px) {
+  .name { --fs: 48px; --lead: 76px; }
+  .wedding, .list, .morning, .credits { --fs: 31px; --lead: 60px; }
+  .wedding .set, .kill .set { margin-left: 30%; }
+  .count { --fs: 84px; --lead: 98px; }
+  .fight { --fs: 74px; --lead: 80px; }
+}
+
+/* Upright screens: the sentence breaks into four lines and stops trying to fill the height. */
+@media (max-aspect-ratio: 1/1) {
+  .opening {
+    --fs: calc(var(--measure) / 3.34);
+    --note: 92px; --peek: 40px;
+    --lead: min(calc(var(--fs) * 1.26), calc((100svh - var(--strip) - var(--note) - var(--peek)) / 4));
+    padding-bottom: var(--note);
+  }
+  .opening .set { max-width: none; }
+  .kid { --kid-small: .3; }
+  .hint { top: calc(var(--lead) * 3 + 14px); }
+  .note { left: var(--gutter); right: auto; width: min(330px, var(--measure)); }
+}
+
+@media (max-width: 720px) {
+  :root { --gutter: 36px; --right: 14px; }
+  body { font-size: 15px; }
+  .strip { padding-left: 14px; }
+  .strip-name { display: none; }
+  .strip-tools { flex: 1; justify-content: space-between; gap: 10px; }
+  .pass::before { left: calc(var(--gutter) - 9px); }
+  .numbers { width: calc(var(--gutter) - 14px); font-size: 10px; }
+  .hint, .note { font-size: 17px; line-height: 23px; }
+
+  .name { --fs: 31px; --lead: 48px; }
+  .wedding, .list, .morning, .credits { --fs: 24px; --lead: 46px; }
+  .wedding .set { margin-left: 44px; }
+  .count { --fs: 55px; --lead: 62px; }
+  .list li { padding-left: 34px; }
+  .fight { --fs: 45px; --lead: 49px; --right: 4px; }
+  .films, .kill, .coda { --fs: 19px; --lead: 46px; }
+  .films .set { width: auto; }
+  .kill .set { margin-left: 44px; }
+  .last { --fs: calc(var(--measure) / 3.95); }
+  #find { display: block; margin: 0; line-height: var(--lead); }
+}
