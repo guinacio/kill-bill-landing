@@ -163,6 +163,7 @@
   /* ---------- the hand ---------- */
 
   let gripped = null, pointerAt = 0;
+  let heldKey = '';                   // the key holding a bar, until it comes up again
 
   const barOf = (target) => { const p = target.closest && target.closest('.piece'); return p && p.bar.state === 'down' ? p.bar : null; };
   const grip = (bar) => { gripped = bar; bar.press(); };
@@ -178,13 +179,18 @@
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) area.addEventListener(type, () => { pointerAt = performance.now(); drop(); });
     area.addEventListener('contextmenu', (e) => { if (barOf(e.target)) e.preventDefault(); });
-    area.addEventListener('keydown', (e) => {
-      if (!e.target.bar || !(e.key === ' ' || e.key === 'Enter')) return;
+    /* A bar that lifts hands its focus to the words while the key is still down, and a space that repeats there
+       would scroll the page away. So the key belongs to the bar until it is let go, wherever focus has gone. */
+    window.addEventListener('keydown', (e) => {
+      if (!(e.key === ' ' || e.key === 'Enter')) return;
+      if (e.key === heldKey && e.repeat) { e.preventDefault(); return; }
+      if (!e.target.bar) return;
       e.preventDefault();
+      heldKey = e.key;
       if (!e.repeat && phase === 'barred') grip(e.target.bar);
     });
-    area.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { if (e.target.bar) e.preventDefault(); drop(); } });
-    window.addEventListener('blur', drop);
+    window.addEventListener('keyup', (e) => { if (e.key === heldKey) { e.preventDefault(); heldKey = ''; drop(); } });
+    window.addEventListener('blur', () => { heldKey = ''; drop(); });
     /* A click with no press behind it comes from assistive tech or a script, which cannot hold. It lifts for good. */
     area.addEventListener('click', (e) => {
       const bar = barOf(e.target);
@@ -243,14 +249,19 @@
       if (now) B.tone.blip(300);
     });
     ui.all.addEventListener('click', () => { if (phase === 'barred') letGo(); else if (phase === 'honest') putBack(); });
+    /* From where the last press left the page, the next bar in order. From anywhere else, the first one in view or below. */
+    let last = null;                  // { index, y, at } of the bar this button went to
     const seek = () => {
       const left = down();
       if (!left.length) return;
-      const eye = $('.strip').offsetHeight + 8;
-      const next = left.find((b) => b.pieces[0].el.getBoundingClientRect().top > Math.max(eye, window.innerHeight * 0.5)) || left[0];
-      const r = next.pieces[0].el.getBoundingClientRect();
-      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.4, behavior: B.still ? 'auto' : 'smooth' });
+      const vh = window.innerHeight, under = $('.strip').offsetHeight + 8;
+      const following = last && (performance.now() - last.at < 900 || Math.abs(window.scrollY - last.y) < vh * 0.2);
+      const next = left.find((b) => (following ? b.index > last.index : b.pieces[0].el.getBoundingClientRect().top > under)) || left[0];
+      const y = window.scrollY + next.pieces[0].el.getBoundingClientRect().top - vh * 0.4;
+      const top = Math.max(0, Math.min(y, root.scrollHeight - vh));
+      window.scrollTo({ top, behavior: B.still ? 'auto' : 'smooth' });
       next.button.focus({ preventScroll: true });
+      last = { index: next.index, y: top, at: performance.now() };
     };
     ui.next.addEventListener('click', seek);
     ui.find.addEventListener('click', seek);
