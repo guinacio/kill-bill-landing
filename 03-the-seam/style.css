@@ -1,0 +1,194 @@
+/* The Seam. Grid: plumb and level. Tall things hang on three plumb lines of bare stock, low things lie on one level band. */
+@font-face { font-family: Anybody; src: url(fonts/anybody.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: Besley; src: url(fonts/besley.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Besley; src: url(fonts/besley-italic.woff2) format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Besley Hold"; src: local("Rockwell"), local("Georgia"); size-adjust: 104%; ascent-override: 98%; descent-override: 26%; line-gap-override: 0%; }
+@font-face { font-family: "Anybody Hold"; src: local("Impact"), local("Arial Narrow Bold"); size-adjust: 92%; ascent-override: 80%; descent-override: 24%; line-gap-override: 0%; }
+
+:root {
+  --stock: #ede3cd; --indigo: #161d41; --rust: #d4411b; --rust-deep: #a12f10;
+  --h: 100svh;                       /* composition height; the script pins it so phone toolbars do not nudge the seam */
+  --edge: clamp(20px, 2.8vw, 56px);
+  --trunk: clamp(188px, 15vw, 260px);
+  --lane: clamp(40px, 6.2vw, 120px);  /* printed forest between two trunks */
+  --bark: clamp(14px, 1.25vw, 22px);  /* margin of a trunk around its text */
+  --band-top: .60; --band-h: .265;
+  --wdth: 50;
+  --read: 400 clamp(15.5px, 1.12vw, 18.5px)/1.5 Besley, "Besley Hold", serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--stock); color: var(--indigo); -webkit-text-size-adjust: 100%; }
+body { font: var(--read); }
+p + p { margin-top: .75em; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--rust-deep); }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; box-shadow: 0 0 0 3px var(--stock); }
+.skip { position: fixed; z-index: 9; left: var(--edge); top: 0; padding: 12px 16px; background: var(--stock); transform: translateY(-110%); }
+.skip:focus { transform: none; }
+h1, h2, h3, .house, .clock-face, .which, .cover-line b { font-family: Anybody, "Anybody Hold", sans-serif; font-weight: 850; text-transform: uppercase; }
+
+/* --- the printed sheet ------------------------------------------------------------------ */
+.stage { position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; background: linear-gradient(90deg, var(--indigo) 46%, #e9b590 46%); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.printed .stage canvas { opacity: 1; }
+.flat { position: absolute; inset: 0; display: none; background-size: cover; background-position: center; }
+html:not(.js) .flat, .no-press .flat { display: block; }
+html:not(.js) .flat-forest, .no-press .flat-forest { background-image: url(forest.webp); clip-path: var(--forest, polygon(0 0, 46% 0, 46% 100%, 0 100%)); }
+html:not(.js) .flat-lake, .no-press .flat-lake { background-image: url(lake.webp); }
+main, .colophon { position: relative; }
+main { overflow-x: clip; }
+
+/* --- cover ------------------------------------------------------------------------------ */
+.cover { position: relative; height: var(--h); }
+.cover-band { position: absolute; left: 46.8%; right: 0; bottom: calc(var(--h) * .042); padding: 14px var(--edge) 6px 20px; display: grid; grid-template-columns: 1.3fr 1fr; column-gap: clamp(20px, 2.6vw, 44px); align-items: end; font-size: 15px; line-height: 1.42; }
+h1 { font: 750 clamp(17px, 1.42vw, 24px)/1.2 Besley, "Besley Hold", serif; text-transform: none; margin-bottom: 3px; }
+@media (min-width: 900px) { h1 { white-space: nowrap; } }
+.cover-line { grid-column: 1 / -1; margin-top: 4px; }
+.cover-line ul { list-style: none; padding: 0; display: flex; justify-content: space-between; }
+.cover-line a { display: flex; align-items: baseline; gap: 9px; min-height: 44px; padding: 13px 0 11px; text-decoration: none; }
+.cover-line ul { align-items: last baseline; }
+.cover-line b { font-size: 21px; line-height: 1; }
+.cover-line li:first-child b { font-size: 31px; font-weight: 700; letter-spacing: .02em; }     /* one tall, one wide: both must read */
+.cover-line li:last-child b { font-size: 18px; }
+.cover-line a:hover b { text-decoration: underline; text-decoration-thickness: 2px; }
+.tall { font-stretch: 50%; } .square { font-stretch: 85%; } .wide { font-stretch: 150%; }
+
+html.turned .cover-band { visibility: hidden; }
+
+/* --- the handle: a printer's register mark that lives on the seam ------------------------- */
+.hand { position: fixed; z-index: 4; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; cursor: grab; touch-action: none; display: none; border-radius: 50%; will-change: transform; }
+.js .hand { display: block; }
+.hand::before { content: ""; position: absolute; left: 50%; top: -60vmax; width: 26px; height: 200vmax; transform-origin: 50% calc(60vmax + 32px); transform: translateX(-50%) rotate(var(--turn, 0deg)); cursor: grab; }
+.hand.aside::before { display: none; }
+@media (pointer: coarse) { .hand::before { display: none; } }
+.hand svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--turn, 0deg)); }
+.hand-stock { fill: var(--stock); transition: r .18s; }
+.hand g circle, .hand g path { fill: none; stroke-width: 1.6; }
+.hand-rust { stroke: var(--rust); transform: translate(var(--mx, 1.6px), var(--my, -1.2px)); mix-blend-mode: multiply; }
+.hand-indigo { stroke: var(--indigo); mix-blend-mode: multiply; }
+.hand:hover .hand-stock { r: 29px; }
+.hand:active, .turning, .turning * { cursor: grabbing !important; }
+.hand-tag { position: absolute; left: 54px; top: 50%; transform: translateY(-50%); padding: 5px 9px 4px; background: var(--stock); font: 800 17px/1 Anybody, "Anybody Hold", sans-serif; font-stretch: 85%; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.hand-tag.flip { left: auto; right: 54px; }
+.hand:focus-visible { outline: 3px solid var(--rust); outline-offset: -1px; box-shadow: 0 0 0 3px var(--stock); }
+.turning { user-select: none; -webkit-user-select: none; }
+
+/* --- Volume 1: tall narrow columns, one step lower each --------------------------------- */
+.act-1 { position: relative; padding: calc(var(--h) * .5) 0 calc(var(--h) * .62) var(--edge); display: grid; grid-template-columns: var(--trunk) var(--trunk) var(--trunk); column-gap: var(--lane); align-items: start; }
+.act-1 .note { position: relative; padding: 0 var(--bark); hyphens: manual; }
+.act-1 .note-open { grid-area: 1 / 1; }
+.act-1 article:nth-of-type(1) { grid-area: 2 / 2; margin-top: calc(var(--h) * -0.16); }
+.act-1 article:nth-of-type(2) { grid-area: 3 / 3; margin-top: calc(var(--h) * -0.20); }
+.act-1 article:nth-of-type(3) { grid-area: 4 / 1; margin-top: calc(var(--h) * -0.30); }
+.act-1 article:nth-of-type(4) { grid-area: 5 / 2; margin-top: calc(var(--h) * -0.18); }
+.act-1 article:nth-of-type(5) { grid-area: 6 / 3; margin-top: calc(var(--h) * -0.20); }
+.act-1 h2, .act-1 h3 { font-stretch: 50%; font-size: calc(var(--trunk) * .345); line-height: .82; margin: 8px 0 18px; overflow-wrap: normal; }
+.act-1 h2 { font-size: calc(var(--trunk) * .42); }
+.act-1 article:nth-of-type(1) h3 { font-size: calc(var(--trunk) * 1.7); line-height: .74; margin: 14px 0 22px -.03em; }
+.which { font-size: 15px; line-height: 1.2; font-weight: 700; text-transform: none; font-stretch: 75%; color: var(--rust-deep); }
+
+/* --- the turn --------------------------------------------------------------------------- */
+.turn { position: relative; height: calc(var(--h) * 5.4); }
+.turn .anchor { top: calc(var(--h) * 2.2); }
+.slip-run { position: absolute; inset: 0; pointer-events: none; }
+.slip { --side: min(calc(var(--h) - 96px), 660px); position: sticky; top: calc((var(--h) - var(--side)) / 2); width: var(--side); height: var(--side); margin: 0 auto; padding: clamp(18px, 3vh, 28px) clamp(20px, 2.2vw, 32px); background: var(--stock); outline: 2px solid var(--indigo); outline-offset: -2px; display: flex; flex-direction: column; pointer-events: auto; will-change: clip-path; }
+.js .slip { clip-path: var(--slot, none); }
+.slip-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--indigo); padding-bottom: 10px; }
+.slip h2 { font-size: 38px; line-height: .86; font-variation-settings: "wdth" var(--wdth); white-space: nowrap; }
+.clock-face { font-size: 38px; line-height: .86; font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--rust-deep); }
+.slip-text { margin-top: 12px; font-size: 15.5px; line-height: 1.45; }
+.booth { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 12px; }
+.booth-who { font-size: 15.5px; line-height: 1.45; }
+.booth-who button { font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; margin: -12px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: pointer; }
+.booth-who button:hover { color: var(--rust-deep); }
+.card { flex: 1; min-height: 0; overflow: auto; margin-top: 12px; padding: 12px 0 3px; border-top: 1px solid var(--indigo); display: flex; flex-direction: column; }
+.card p + p { margin-top: 6px; }
+.card-q:empty { display: none; }
+.card-q { font-style: italic; font-size: 15.5px; line-height: 1.4; color: var(--rust-deep); }
+.card-a { font-size: 19.5px; line-height: 1.4; }
+.card .card-src { margin-top: auto; padding-top: 6px; font-size: 13px; line-height: 1.6; }
+.prompts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; column-gap: 20px; }
+.prompts button { font: inherit; font-size: 15px; min-height: 40px; padding: 4px 0; color: inherit; background: none; border: 0; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: pointer; }
+.prompts button:hover { color: var(--rust-deep); text-decoration-thickness: 2px; }
+.ask { display: grid; grid-template-columns: 1fr auto; margin-top: 8px; border: 2px solid var(--indigo); }
+.ask label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ask input { font: 400 17px/1.2 Besley, "Besley Hold", serif; min-width: 0; height: 46px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: inherit; }
+.ask input::placeholder { color: #5b5a68; opacity: 1; }
+.ask button { font: 800 17px/1 Anybody, "Anybody Hold", sans-serif; font-stretch: 110%; text-transform: uppercase; padding: 0 22px; border: 0; background: var(--indigo); color: var(--stock); cursor: pointer; }
+.ask button:hover { background: var(--rust-deep); }
+.ask input:focus-visible { outline-offset: -3px; box-shadow: none; }
+
+/* --- Volume 2: long low lines on one band ------------------------------------------------- */
+.act-2 { position: relative; }
+.anchor { position: absolute; top: calc(var(--h) * .5); }
+.js .act-2.panned { height: var(--run); }
+.panned .pan-view { position: sticky; top: 0; height: var(--h); overflow: hidden; overflow: clip; }
+.panned .pan-track { position: absolute; left: 0; top: calc(var(--h) * var(--band-top)); height: calc(var(--h) * var(--band-h)); display: flex; width: max-content; will-change: transform; }
+.panned .note { flex: none; padding: clamp(14px, 2.4vh, 26px) clamp(70px, 9vw, 170px) 0 var(--edge); }
+.act-2 h2, .act-2 h3 { font-stretch: 150%; font-size: clamp(38px, 7.6vh, 74px); line-height: .84; white-space: nowrap; letter-spacing: -.01em; }
+.act-2 .which { font-size: .34em; font-stretch: 100%; vertical-align: .92em; margin-right: .3em; }
+.act-2 .note p { max-width: 104ch; width: min(1060px, 74vw); margin-top: clamp(10px, 1.8vh, 20px); font-size: clamp(16px, 1.25vw, 19px); will-change: transform; }
+
+/* the same notes lying in ordinary flow: without scripts, and when less motion is asked for */
+.act-2:not(.panned) .anchor { top: calc(var(--h) * .2); }
+.act-2:not(.panned) { padding: calc(var(--h) * .42) 0 calc(var(--h) * .3); }
+.act-2:not(.panned) .note { background: var(--stock); padding: 22px var(--edge) 26px; margin-bottom: calc(var(--h) * .16); }
+.act-2:not(.panned) :is(h2, h3) { white-space: normal; font-size: clamp(30px, 4.6vw, 66px); }
+html:not(.js) :is(.act-1 .note, .cover-band), .no-press :is(.act-1 .note, .cover-band, .pan-track) { background: var(--stock); }
+html:not(.js) .act-1 .note, .no-press .act-1 .note { padding-top: 40px; padding-bottom: 40px; }
+html:not(.js) .turn { height: auto; padding: 60px 0; } html:not(.js) .slip-run { position: static; } html:not(.js) .slip { height: auto; }
+html:not(.js) :is(.prompts, .ask, .card, .clock, .colophon-tools button, .booth-who) { display: none; }
+@media (prefers-reduced-motion: reduce) { .turn { height: calc(var(--h) * 1.9); } .turn .anchor { top: calc(var(--h) * .45); } .finale { height: calc(var(--h) * 1.2) !important; } .hand-stock { transition: none; } }
+
+/* --- the end ------------------------------------------------------------------------------ */
+.finale { height: calc(var(--h) * 1.7); }
+.colophon { background: var(--stock); padding: 26px var(--edge) 34px; }
+.credits { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 24px; }
+.credits dt { font-size: 14px; } .credits dd { margin: 0; font: 800 19px/1.15 Anybody, "Anybody Hold", sans-serif; font-stretch: 130%; }
+.small-print { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--indigo); display: grid; grid-template-columns: 1fr 1.7fr auto; gap: 12px clamp(28px, 4vw, 64px); font-size: 14.5px; line-height: 1.5; }
+.small-print p + p { margin-top: 0; }
+.colophon-tools { display: flex; flex-direction: column; align-items: flex-start; }
+.colophon-tools button, .colophon-tools a { display: inline-flex; align-items: center; font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
+@media (min-width: 700px) and (max-height: 760px) { .slip.asked .slip-text { display: none; } .card-a { font-size: 17px; } .slip-text, .booth-who { font-size: 14.5px; line-height: 1.38; } .slip h2, .clock-face { font-size: 32px; } }
+
+/* --- portrait: tablets and phones. The page still lies down at the end, so the phone becomes a window on it. --- */
+@media (max-width: 899px) {
+  .cover-band { left: 0; bottom: 0; padding: 14px var(--edge) 10px; }
+  .act-1 { grid-template-columns: var(--trunk) var(--trunk); }
+  .act-1 article:nth-of-type(n) { grid-column: 2; margin-top: calc(var(--h) * -.07); }
+  .act-1 article:nth-of-type(even) { grid-column: 1; }
+  .small-print { grid-template-columns: 1fr 1.4fr; }
+  .credits { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 14px 36px; }
+  .finale { height: calc(var(--h) * 2.4); }
+  .colophon-tools { grid-column: 1 / -1; flex-direction: row; gap: 28px; }
+}
+@media (max-width: 699px) {
+  :root { --trunk: 232px; --bark: 18px; --band-top: .475; --band-h: .45; --read: 400 16.5px/1.5 Besley, "Besley Hold", serif; }
+  .cover-band { display: block; font-size: 15px; }
+  .cover-claim { margin-top: 5px; }
+  .cover-line { margin-top: 6px; }
+  .cover-line a { flex-direction: column; align-items: flex-start; gap: 5px; min-height: 48px; padding: 6px 0; font-size: 14.5px; }
+  .cover-line b { font-size: 18px; }
+  .cover-line li:first-child b { font-size: 27px; }
+  .cover-line li:last-child b { font-size: 17px; }
+  .act-1 { display: block; padding-left: 0; padding-top: calc(var(--h) * .42); }
+  .act-1 .note { width: var(--trunk); margin-left: 16px; }
+  .act-1 .note + .note { margin-top: calc(var(--h) * .34); }
+  .act-1 article:nth-of-type(odd) { margin-left: 74px; }
+  .slip { --sw: calc(100% - 32px); width: var(--sw); height: min(calc(var(--h) - 90px), 620px); top: calc((var(--h) - min(calc(var(--h) - 90px), 620px)) / 2); padding: 18px 18px 16px; }
+  .slip h2, .clock-face { font-size: 27px; }
+  .slip.asked .slip-text { display: none; }
+  .slip-text, .booth-who { font-size: 15px; line-height: 1.4; }
+  .slip-text { margin-top: 10px; } .booth { margin-top: 8px; }
+  .card-a { font-size: 17.5px; line-height: 1.45; }
+  .prompts { column-gap: 18px; }
+  .prompts button { min-height: 44px; }
+  .ask button { padding: 0 16px; }
+  .act-2 h2, .act-2 h3 { font-size: 46px; }
+  .act-2 .note p { width: min(346px, calc(100vw - 44px)); font-size: 17px; line-height: 1.5; margin-top: 16px; }
+  .panned .note { padding-right: 110px; padding-top: 22px; min-width: 250vw; }
+  .finale { height: calc(var(--h) * 3.1); }
+  .credits { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .small-print { grid-template-columns: 1fr; }
+}
