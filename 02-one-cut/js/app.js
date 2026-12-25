@@ -112,6 +112,9 @@
 
   function copyOf(i) {
     const sheet = sheets[i].cloneNode(true), nav = slug.cloneNode(true);
+    // Cloning leaves a canvas blank, and the picture is one until its file has been printed.
+    const canvases = sheet.querySelectorAll('canvas');
+    sheets[i].querySelectorAll('canvas').forEach((c, k) => canvases[k].getContext('2d').drawImage(c, 0, 0));
     sheet.className = sheets[i].className.replace(/is-\w+/g, '') + ' is-copy is-cut';
     nav.className = 'slug is-copy ' + sheets[i].className.match(/paper-\w/)[0];
     for (const root of [sheet, nav]) {
@@ -190,13 +193,13 @@
     fall.anims.forEach((a) => a.cancel());
     state.falls = state.falls.filter((f) => f !== fall);
   }
-  const settle = () => state.falls.slice().forEach((f) => { f.then?.(); end(f); });
+  const settle = () => state.falls.slice().forEach((f) => { end(f); f.then?.(); });
 
   // ---- cutting -----------------------------------------------------------------------------------
 
   function cutSheet(cut, by, next) {
-    const i = state.at;
     settleRestores();
+    const i = state.at;
     state.before = null;
     if (i === YOURS) return startAgain(cut);
     state.cuts[i] = cut; state.drawn[i] = by === 'hand';
@@ -238,6 +241,7 @@
 
   function restore(i) {
     settle();
+    clearMarks();
     let run = null;
     if (i === undefined) {
       if (state.path.length) i = state.path.pop();
@@ -254,9 +258,9 @@
     const anims = motion.play(set.pieces, set, set.W, set.H, true);
     const fall = { group: set.group, anims, done: false, restoring: true, then: arrive };
     state.falls.push(fall);
-    Promise.all(anims.map((a) => a.finished)).then(() => { if (!fall.done) { arrive(); end(fall); } }, () => {});
+    Promise.all(anims.map((a) => a.finished)).then(() => { if (!fall.done) { end(fall); arrive(); } }, () => {});
   }
-  const settleRestores = () => state.falls.filter((f) => f.restoring).forEach((f) => { f.then(); end(f); });
+  const settleRestores = () => state.falls.filter((f) => f.restoring).forEach((f) => { end(f); f.then(); });
 
   function goTo(i) {
     if (i === state.at) return;
@@ -266,6 +270,7 @@
   function command(fn) {
     if (state.busy || performance.now() - state.lastCommand < COMMAND_GAP) return;
     state.lastCommand = performance.now();
+    settleRestores();                   // a command means the sheet that is coming back, not the one under it
     fn();
   }
   const cutByKey = () => command(() => {
@@ -394,6 +399,7 @@
   }
 
   function steer(key) {
+    settleRestores();
     const { W, H } = size();
     if (!state.aim) {
       const c = defaultCut(state.at).pts, mid = [(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2];
@@ -409,15 +415,17 @@
     say.textContent = `Line at ${geo.angle(cut, W, H)} degrees, ${Math.round(state.aim.y * 100)} percent down. Enter cuts.`;
   }
 
+  let cutKey = '';                      // a key that has cut must not also press the control it was over
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const onControl = e.target.closest?.('a,button');
     if (e.key === 'Backspace') { e.preventDefault(); if (!e.repeat) command(() => restore()); }
-    else if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (!onControl || (state.aim && onControl === cutButton))) { e.preventDefault(); cutByKey(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (!onControl || state.aim)) { e.preventDefault(); cutKey = e.key; cutByKey(); }
     else if (e.key.startsWith('Arrow') && !state.busy) { e.preventDefault(); steer(e.key); }
     else if (e.key === 'Escape') { abandon(); clearMarks(); }
     else if (/^[1-6]$/.test(e.key) && !e.repeat) command(() => goTo(+e.key - 1));
   });
+  addEventListener('keyup', (e) => { if (e.key === cutKey) { e.preventDefault(); cutKey = ''; } });
   cutButton.addEventListener('click', cutByKey);
   backButton.addEventListener('click', () => command(() => restore()));
   slug.addEventListener('click', (e) => {
