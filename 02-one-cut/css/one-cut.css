@@ -1,0 +1,411 @@
+@font-face { font-family: "Dela Gothic One"; src: url(../fonts/dela-gothic-one.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Zen Kaku Gothic New"; src: url(../fonts/zen-kaku-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Zen Kaku Gothic New"; src: url(../fonts/zen-kaku-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Zen Fallback"; src: local("Arial"); size-adjust: 97%; ascent-override: 119%; descent-override: 30%; line-gap-override: 0%; }
+
+/* Three papers, one ink. */
+:root {
+  --white: #f5f6f4;
+  --vermilion: #ea3f1f;
+  --black: #141212;
+  --ink-black: #0e0c0c;
+  --slug: 56px;
+  --edge: 24px;
+  --grain: none;
+}
+.paper-w { --paper: var(--white); --ink: var(--ink-black); }
+.paper-v { --paper: var(--vermilion); --ink: var(--ink-black); }
+.paper-k { --paper: var(--black); --ink: var(--white); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--black); }
+body {
+  margin: 0;
+  font: 500 17px/1.5 "Zen Kaku Gothic New", "Zen Fallback", sans-serif;
+  font-kerning: normal;
+  color: var(--ink-black);
+}
+h1, h2, p, ol { margin: 0; padding: 0; font: inherit; }
+cite { font-style: normal; font-weight: 700; }
+ol { list-style: none; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.js) .js-only { display: none; }
+
+/* ---- the stack ---- */
+
+.sheet {
+  position: relative;
+  height: 100svh;
+  container-type: size;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+.face { position: absolute; inset: 0; background: var(--paper); --H: calc(100cqh - var(--slug)); }
+.face::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--grain);
+  pointer-events: none;
+}
+
+html:not(.js) .yours { height: 62svh; }
+/* Without scripts the stack is an ordinary page, and the studio's gap needs something under it. */
+.studio { background: var(--vermilion); }
+
+.js, .js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.js .stage {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+.js .stage.is-zoomed { touch-action: auto; }
+.js .sheet { position: absolute; inset: 0; height: auto; visibility: hidden; background: none; }
+.js .sheet.is-live, .js .sheet.is-under, .js .sheet.is-copy { visibility: visible; }
+/* The sheet below shows through every nick as bare paper; its printing is there once it is on top. */
+.js .is-under .text, .js .is-under .ring, .js .is-under .shots { visibility: hidden; }
+.js .sheet.is-live { z-index: 2; }
+.js .sheet.is-under { z-index: 1; }
+
+.falls, .ink, .slash, .fall, .piece, .clip, .edge, .seam { position: fixed; inset: 0; width: 100%; height: 100%; }
+.falls { z-index: 20; overflow: hidden; pointer-events: none; }
+.slash, .fall, .piece, .clip, .edge, .seam { position: absolute; }
+.piece { overflow: hidden; will-change: transform; }
+.shadow { position: absolute; opacity: 0; will-change: transform, opacity; }
+.edge path, .seam path, .ink path, .slash path { fill: none; }
+.edge path { stroke-width: 3; }
+.seam path { stroke: var(--ink); stroke-width: 1; opacity: .4; }
+.seam { pointer-events: none; }
+
+.ink, .slash { --below: var(--vermilion); pointer-events: none; }
+.ink { z-index: 30; }
+.on-editor, .on-elsewhere { --below: var(--white); }
+path.line { stroke: var(--below); stroke-width: 2.5; }
+.ink .lit, .slash .lit { stroke: #fff; stroke-width: 1; transform: translate(-.8px, -1.6px); }
+.ink .trail { stroke: var(--below); stroke-width: 1.5; stroke-linecap: round; }
+
+.tip {
+  position: fixed; z-index: 31; left: 0; top: 0;
+  padding: 5px 10px 6px;
+  background: var(--ink-black); color: var(--white);
+  font-weight: 700; font-size: 15px; line-height: 1.3;
+  pointer-events: none; visibility: hidden;
+}
+.tip.is-on { visibility: visible; }
+
+/* ---- type ---- */
+
+/* The giant face. Its capitals start .21em below the top of a line box of 1 and are .726em tall. */
+.g {
+  position: absolute;
+  font: 400 1em/1 "Dela Gothic One", "Arial Black", sans-serif;
+  letter-spacing: -.06em;
+  font-kerning: none;
+  white-space: nowrap;
+}
+.text { cursor: text; text-wrap: pretty; }
+.text h2, .text h2 + p { display: inline; }
+.text h2 { font-weight: 700; }
+.js .stage .g { user-select: none; -webkit-user-select: none; }
+.is-cutting .stage * { user-select: none; -webkit-user-select: none; cursor: crosshair; }
+
+.act {
+  min-height: 44px;
+  padding: 0 18px 2px;
+  border: 0; border-radius: 0;
+  background: var(--ink); color: var(--paper);
+  font: 700 16px/1 "Zen Kaku Gothic New", "Zen Fallback", sans-serif;
+  cursor: pointer;
+}
+.act.quiet { background: none; color: var(--ink); }
+.act:disabled { visibility: hidden; }
+.act:hover:not(:disabled) { background: var(--white); color: var(--ink-black); }
+.paper-w .act:hover:not(:disabled) { background: var(--vermilion); color: var(--ink-black); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ---- the slug: the printer's margin, on every sheet ---- */
+
+.slug {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--edge) 0 calc(var(--edge) - 10px);
+  background: var(--paper); color: var(--ink);
+}
+.js .slug { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; height: var(--slug); background: none; }
+.js .slug.is-copy { position: absolute; }
+/* The margin is paper too: a stroke may start on it anywhere but on a control. */
+.js .slug { pointer-events: none; }
+.js .slug :is(a, button) { pointer-events: auto; }
+.index { display: flex; }
+.index a {
+  position: relative;
+  display: flex; align-items: center;
+  min-height: 44px; min-width: 44px; padding: 0 10px;
+  color: inherit; text-decoration: none; font-weight: 500; font-size: 16px;
+}
+.index .n { display: none; }
+.index .l { position: relative; }
+.index a[aria-current] { font-weight: 700; }
+.index a[aria-current] .l { box-shadow: 0 3px 0 var(--ink); }
+.index a:hover .l { box-shadow: 0 3px 0 var(--ink); }
+/* A sheet you have cut is struck through at the angle you cut it. */
+.index .is-cut a::after {
+  content: "";
+  position: absolute; left: 50%; top: 50%;
+  width: 40px; height: 2px; margin: -1px 0 0 -20px;
+  background: currentColor;
+  transform: rotate(var(--turn));
+}
+.hands { display: flex; gap: 8px; }
+.short { display: none; }
+
+/* ---- 1 the line ---- */
+
+.line {
+  --nick-x: 31; --nick-y0: 10; --nick-y1: 32; --nick-w: 3.4;
+  --nx: calc(var(--nick-x) * 1cqw); --ny0: calc(var(--nick-y0) * 1cqh); --ny1: calc(var(--nick-y1) * 1cqh); --nw: calc(var(--nick-w) * 1cqh);
+  --hint-x: .7em; --hint-y: -.55em;
+}
+/* The nick. On the live sheet it is a small window of the paper below, so that opening it repaints a corner
+   and not the whole sheet; the falling pieces have the real hole. */
+.nick {
+  --top: min(var(--ny0), var(--ny1));
+  --a: calc(var(--ny0) - var(--top)); --b: calc(var(--a) + var(--nw)); --t: calc(var(--ny1) - var(--top));
+  position: absolute; left: 0; top: var(--top);
+  width: var(--nx); height: max(var(--b), var(--t));
+  clip-path: polygon(0 var(--a), 100% var(--t), 0 var(--b));
+  background: var(--grain), var(--vermilion);
+  pointer-events: none;
+}
+.nick::before {
+  content: "";
+  position: absolute; left: 0; top: var(--a);
+  width: 130%; height: 2.6cqh;
+  transform-origin: 0 0; transform: rotate(atan2(calc(var(--ny1) - var(--ny0)), var(--nx)));
+  background: linear-gradient(rgb(20 4 0 / .62), rgb(20 4 0 / 0));
+}
+.line.is-copy .nick { display: none; }
+.line.is-copy .face { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--ny0) + var(--nw)), var(--nx) var(--ny1), 0 var(--ny0)); }
+.wall { position: absolute; inset: 0 0 var(--slug); overflow: hidden; font-size: clamp(35.7cqw, calc(var(--H) * .68), 40.7cqw); --up: min(0px, calc(var(--H) - 1.41em)); }
+/* On short screens the wall moves up: a K survives losing its head, an L does not survive losing its foot. */
+.wall .w1 { left: -.19em; top: calc(-.24em + var(--up)); }
+.wall .w2 { left: 1.267em; top: calc(-.24em + var(--up)); }
+.wall .w3 { left: -.06em; top: calc(.508em + var(--up)); }
+.wall .w4 { left: 1.375em; top: calc(.508em + var(--up)); }
+.wells { pointer-events: none; }
+/* The copy stands in the hollows of the two third letters, on a grid of the letters' own em. */
+.wells div { position: absolute; width: .43em; pointer-events: auto; }
+.wells .a { left: 1.6em; top: .035em; }
+.wells .b { left: 1.708em; top: calc(.765em + var(--up)); }
+.wells .text { font-size: clamp(15px, 1.32cqw, 24px); line-height: 1.42; }
+.hint {
+  position: absolute; left: var(--nx); top: var(--ny1);
+  transform-origin: 0 0;
+  transform: rotate(atan2(calc(var(--ny1) - var(--ny0) - var(--nw) / 2), var(--nx)));
+  mix-blend-mode: difference;
+  color: #fff;
+  font-weight: 700; font-size: clamp(22px, 2.3cqw, 40px); line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hint span { display: block; transform: translate(var(--hint-x), var(--hint-y)); }
+
+@keyframes nick {
+  from, 6% { clip-path: polygon(0 calc(var(--a) + var(--nw) / 2), 0 calc(var(--a) + var(--nw) / 2), 0 calc(var(--a) + var(--nw) / 2)); }
+  10%, 42% { clip-path: polygon(0 calc(var(--a) + var(--nw) / 2 - 1.5px), 100% var(--t), 0 calc(var(--a) + var(--nw) / 2 + 1.5px)); }
+}
+.js .nick { animation: nick .95s .35s cubic-bezier(.3, 0, .2, 1) backwards; }
+
+/* ---- 2 the editor: each shot half as long as the last ---- */
+
+.shots { position: absolute; left: 0; top: 0; width: 100%; height: var(--H); display: grid; grid-template-columns: 16fr 8fr 4fr 2fr 1fr; }
+.shot { position: relative; overflow: hidden; min-width: 0; min-height: 0; background: var(--vermilion); color: var(--ink-black); }
+.shot:nth-child(even) { background: var(--black); color: var(--vermilion); }
+.shot .g { top: calc(100% - .934em); }
+.s1 .g { font-size: min(50cqw, calc((var(--H) - 116px) / .74)); left: -.03em; }
+.s2 .g { font-size: 62cqw; left: -.058em; }
+.s3 .g { font-size: 84cqw; left: -.3em; }
+.s4 .g { font-size: 112cqw; left: -.33em; }
+.s5 .g { font-size: 150cqw; left: -.4em; }
+.editor .text { position: absolute; left: var(--edge); top: calc(var(--edge) - 4px); width: min(46cqw, 34em); font-size: clamp(17px, 1.45cqw, 26px); }
+
+/* ---- 3 the censor: the word stays, the colour goes ---- */
+
+.red { position: absolute; inset: 0; font-size: 46cqw; }
+.red .g { top: -.33em; }
+.red .r { left: -.1em; }
+.red .e { left: .723em; }
+.red .d { left: 1.53em; }
+.is-cut .red .g { color: var(--vermilion); }
+.censor .g { --restored: #ea3f1f; }
+.censor .text { position: absolute; right: var(--edge); bottom: calc(var(--slug) + 20px); width: min(44cqw, 32em); font-size: clamp(17px, 1.45cqw, 26px); }
+
+/* ---- 4 the studio: one film, already in two, divided 111 to 137 ---- */
+
+.studio .face { background: none; --cut: 44.76%; --gap: 9px; --step: 26px; --one: calc(var(--H) * 1.436); --x: calc(44.76cqw - var(--one) * .3305); }
+.studio .face::after { content: none; }
+.volume { position: absolute; height: 100cqh; overflow: hidden; background: var(--paper); }
+.volume::after { content: ""; position: absolute; inset: 0; background: var(--grain); pointer-events: none; }
+/* The first volume lies on top, so the second one's shadow only shows in the gap and along the step. */
+.v1 { z-index: 1; left: 0; top: 0; width: calc(var(--cut) - var(--gap) / 2); }
+.v2 { box-shadow: 0 0 8px 1px rgb(20 4 0 / .6); }
+/* The second volume reaches one gap past the edge, so the sheet can also stand closed. */
+.v2 { right: calc(var(--gap) * -1); top: var(--step); width: calc(100% - var(--cut) + var(--gap) / 2); }
+.volume .one { font-size: var(--one); top: calc(var(--H) * -.04 - .21em); }
+.v1 .one { left: var(--x); }
+.v2 .one { left: calc(var(--x) - 44.76cqw - var(--gap) / 2); }
+.volume .min { font-size: calc(var(--one) * .118); top: calc(var(--H) - 1.17em); color: var(--white); letter-spacing: -.03em; }
+.v1 .min { right: .17em; }
+.v2 .min { left: .1em; }
+.studio .text { position: absolute; right: calc(var(--edge) + var(--gap)); top: 18px; width: 22.4cqw; font-size: clamp(16px, 1.32cqw, 24px); }
+
+/* ---- 5 elsewhere: four words, no right way up ---- */
+
+.ring { --t: calc(var(--H) * .335); --r: calc(var(--H) * .165); --b: calc(var(--H) * .29); --l: calc(var(--H) * .105); --gap: 12px; position: absolute; left: 0; top: 0; width: 100%; height: var(--H); }
+.side { position: absolute; overflow: hidden; }
+.side .g { transform-origin: 0 0; }
+.top { left: 0; top: 0; right: var(--r); height: var(--t); }
+.top .g { font-size: calc(var(--t) / .69); left: -.08em; top: -.246em; }
+.right { right: 0; top: 0; bottom: var(--b); width: calc(var(--r) - var(--gap)); }
+.right .g { font-size: calc(var(--r) / .69); left: calc(var(--r) - var(--gap) + .246em); top: -.03em; transform: rotate(90deg); }
+.bottom { left: var(--l); right: 0; bottom: 0; height: calc(var(--b) - var(--gap)); }
+.bottom .g { font-size: calc(var(--b) / .7); left: 100%; top: calc(100% + .22em); transform: rotate(180deg); }
+.left { left: 0; top: calc(var(--t) + var(--gap)); bottom: 0; width: calc(var(--l) - var(--gap)); }
+.left .g { font-size: calc(var(--l) / .69); left: -.246em; top: calc(100% + .02em); transform: rotate(-90deg); }
+.elsewhere .text { position: absolute; left: calc(var(--H) * .105 + 28px); top: calc(var(--H) * .335 + 28px); width: min(74cqw, 47em); font-size: clamp(16px, 1.72cqw, 30px); line-height: 1.45; }
+
+/* ---- 6 yours ---- */
+
+.picture { position: absolute; left: 0; top: 0; }
+.picture > * { display: block; width: auto; height: var(--H); max-width: none; }
+.yours .text { position: absolute; right: 0; top: 18px; font-size: clamp(16px, 1.4cqw, 26px); width: calc(100cqw - var(--H) * var(--shape, 1.34)); padding: 0 var(--edge) 0 20px; }
+.yours .act { margin-top: 18px; }
+.yours .note { margin-top: 10px; font-size: 14px; line-height: 1.4; }
+.yours .small { position: absolute; right: 0; bottom: calc(var(--slug) + 18px); width: calc(100cqw - var(--H) * var(--shape, 1.34)); padding: 0 var(--edge) 0 20px; font-size: 12.5px; line-height: 1.45; }
+.small p + p { margin-top: 8px; }
+
+/* ---- arrivals: what a sheet does once when a cut uncovers it. Hard changes, no fades. ---- */
+
+/* The editor's five shots cut in, every wait half the one before. */
+@keyframes shot-in { from { visibility: hidden; } to { visibility: visible; } }
+.editor.is-arriving .shot { animation: shot-in 1ms step-end var(--in) backwards; }
+.is-arriving .s1 { --in: 1.5s; }
+.is-arriving .s2 { --in: 2.08s; }
+.is-arriving .s3 { --in: 2.37s; }
+.is-arriving .s4 { --in: 2.515s; }
+.is-arriving .s5 { --in: 2.5875s; }
+
+/* RED arrives red. Then somebody decides. */
+@keyframes colour-out { from { color: var(--vermilion); } to { color: var(--white); } }
+.censor.is-arriving .g { animation: colour-out 1ms step-end 2.9s backwards; }
+
+/* The studio's sheet arrives whole and is cut by someone else: a line, stillness, a slip. */
+@keyframes other-hand {
+  from, 1% { transform: translate(calc(var(--gap) * -1), calc(var(--step) * -1)); animation-timing-function: step-end; }
+  2%, 34% { transform: translate(calc(var(--gap) * -1 + 2px), calc(var(--step) * -1)); animation-timing-function: cubic-bezier(.55, 0, .35, 1); }
+}
+.studio.is-arriving .v2 { animation: other-hand 1.15s 2.7s backwards; }
+
+/* Four words fed in along the four edges, all clockwise: a wheel that turns once and stops. */
+@keyframes feed { from { translate: var(--from); } }
+.elsewhere.is-arriving .g { animation: feed 1.5s 1.15s cubic-bezier(.16, .8, .24, 1) backwards; }
+.elsewhere .top .g { --from: -100cqw 0; }
+.elsewhere .right .g { --from: 0 -100cqh; }
+.elsewhere .bottom .g { --from: 100cqw 0; }
+.elsewhere .left .g { --from: 0 100cqh; }
+
+/* ---- upright screens: the same six ideas, set again ---- */
+
+@media (orientation: portrait) {
+  .line { --nick-x: 55; --nick-y0: 56; --nick-y1: 50.5; --nick-w: 3.2; --hint-x: 1.35em; --hint-y: -.7em; }
+  /* On wider upright screens the two LL rows slide right, so the wall still reaches both edges. */
+  .wall { font-size: min(calc(var(--H) * .36), 76cqw); --ll: max(-.11em, calc(100cqw - 1.44em)); --up: 0px; }
+  .wall .w1 { left: -.1em; top: -.41em; }
+  .wall .w2 { left: var(--ll); top: .338em; }
+  .wall .w3 { left: -.045em; top: 1.086em; }
+  .wall .w4 { left: var(--ll); top: 1.834em; }
+  .wells div { width: .44em; }
+  .wells .a { left: calc(var(--ll) + .318em); top: .58em; }
+  .wells .b { left: calc(var(--ll) + .318em); top: 2.075em; }
+  .wells .text { font-size: clamp(14.5px, .052em, 24px); line-height: 1.32; }
+  .hint { font-size: clamp(21px, 5.4cqw, 44px); }
+
+  .shots { grid-template: 16fr 8fr 4fr 2fr 1fr / 100%; }
+  .s1 .g { font-size: min(97cqw, calc(var(--H) * .53)); left: -.025em; }
+  .s2 .g { font-size: 118cqw; left: .06em; top: -.17em; }
+  .s3 .g { font-size: 128cqw; left: -.1em; top: -.44em; }
+  .s4 .g { font-size: 150cqw; left: -.14em; top: -.5em; }
+  .s5 .g { font-size: 200cqw; left: -.17em; top: -.41em; }
+  .editor .text { left: 16px; top: 10px; width: calc(100cqw - 32px); font-size: clamp(15.5px, 3cqw, 24px); line-height: 1.42; }
+
+  .red { font-size: min(calc(var(--H) * .335), 78cqw); }
+  .red .g { top: -.31em; }
+  .red .r { left: -.12em; }
+  .red .e { left: calc(50cqw - .43em); top: .438em; }
+  .red .d { left: auto; right: -.2em; top: 1.186em; }
+  .censor .text { left: 16px; right: 16px; bottom: calc(var(--slug) + 10px); width: auto; font-size: clamp(15.5px, 3cqw, 24px); line-height: 1.42; }
+
+  .studio .face { --one: min(calc(var(--H) * 1.1), 160cqw); --step: 18px; --gap: 7px; }
+  .volume .one { top: calc(var(--one) * -.24); }
+  .volume .min { top: calc(var(--one) * .505); }
+  .studio .text { left: 14px; right: calc(14px + var(--gap)); top: calc(var(--one) * .73); width: auto; max-width: 24em; font-size: clamp(15px, 2.7cqw, 22px); line-height: 1.42; }
+
+  .ring { --t: 25cqw; --r: 27cqw; --b: 27cqw; --l: 19cqw; --gap: 8px; }
+  .top { right: 0; }
+  .right { top: calc(var(--t) + var(--gap)); }
+  .bottom { left: 0; }
+  .left { bottom: var(--b); }
+  .elsewhere .text { left: calc(19cqw + 6px); right: calc(27cqw + 4px); top: calc(25cqw + 20px); width: auto; font-size: clamp(15.5px, 2.9cqw, 24px); line-height: 1.42; }
+
+  .picture > * { height: min(calc(100cqw / var(--shape, .66)), calc(var(--H) - 218px)); }
+  .yours .text { left: 0; right: 0; bottom: calc(var(--slug) + 66px); top: auto; width: auto; padding: 0 16px; font-size: clamp(15px, 2.4cqw, 20px); line-height: 1.38; }
+  .yours .act { margin-top: 8px; }
+  .yours .note { margin-top: 6px; font-size: 13px; }
+  .yours .small { left: 0; width: auto; bottom: calc(var(--slug) + 4px); padding: 0 16px; font-size: 11.5px; line-height: 1.35; }
+  .small p + p { margin-top: 2px; }
+}
+
+/* The hint stays inside one shape: here the white beside the I, on wide windows the foot of the I. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .line { --hint-x: 2.3em; --hint-y: -.3em; }
+  .hint { font-size: min(4.8cqw, 44px); }
+}
+@media (min-aspect-ratio: 19/10) {
+  .line { --nick-x: 27; --nick-y0: 8; --nick-y1: 26.5; }
+}
+
+/* A phone on its side: type first, copy in what is left. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .line { --hint-y: -.85em; }
+  .wall { --up: calc(var(--H) - 1.3em); }
+  .wells .text { font-size: 13px; line-height: 1.3; }
+  .wells .a { top: .02em; }
+  .s1 .g { font-size: min(50cqw, calc((var(--H) - 104px) / .74)); }
+  .red .g { top: -.62em; }
+  .editor .text, .censor .text, .studio .text, .yours .text { font-size: 14px; line-height: 1.38; }
+  .editor .text { top: 12px; width: 48cqw; }
+  .yours .text { top: 12px; }
+  .yours .act { margin-top: 10px; }
+  .yours .small { bottom: calc(var(--slug) + 4px); font-size: 11px; line-height: 1.3; }
+}
+
+/* Numbers where the words would run into the studio's gap. */
+@media (max-width: 900px), (max-height: 520px) {
+  :root { --slug: calc(56px + env(safe-area-inset-bottom)); --edge: 16px; }
+  .slug { padding: 0 8px env(safe-area-inset-bottom) 2px; }
+  .index a { padding: 0; justify-content: center; font: 400 18px/1 "Dela Gothic One", "Arial Black", sans-serif; }
+  .index .l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .index .n { display: block; }
+  .index a[aria-current] { background: var(--ink); color: var(--paper); font-weight: 400; }
+  .index .is-cut a::after { width: 30px; margin-left: -15px; }
+  .long { display: none; }
+  .short { display: inline; }
+  .hands { gap: 0; }
+  .hands .act { padding: 0 12px 2px; min-width: 48px; }
+  .hands .quiet { padding: 0 6px 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .nick, .is-arriving .shot, .is-arriving .g, .is-arriving .v2 { animation: none !important; }
+}

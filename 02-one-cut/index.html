@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Cut: Kill Bill on six sheets of paper</title>
+<meta name="description" content="Six sheets of paper about Kill Bill and the people who cut it: the editor, the censor, the studio, other cinemas, and you. Draw a line and the sheet comes apart along it.">
+<meta name="theme-color" content="#f5f6f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f5f6f4' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23141212' d='M0 0h32v7L0 21z'/%3E%3Cpath fill='%23ea3f1f' d='M0 25 32 11v21H0z'/%3E%3C/svg%3E">
+<script>
+document.documentElement.classList.add('js');
+// Font preloads are CORS requests, which file:// refuses, so they are only added when served.
+if (location.protocol !== 'file:') ['dela-gothic-one', 'zen-kaku-500', 'zen-kaku-700'].forEach(function (f) {
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: '', href: 'fonts/' + f + '.woff2' }));
+});
+</script>
+<link rel="stylesheet" href="css/one-cut.css">
+<script defer src="js/geometry.js"></script>
+<script defer src="js/motion.js"></script>
+<script defer src="js/picture.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<main class="stage" id="stage">
+
+  <section class="sheet paper-w line" id="line" aria-labelledby="h-line">
+    <div class="face">
+      <h1 class="wall" id="h-line">
+        <span class="vh">Kill Bill</span>
+        <span aria-hidden="true">
+          <span class="g w1" data-ink>KI</span><span class="g w2" data-ink>LL</span>
+          <span class="g w3" data-ink>BI</span><span class="g w4" data-ink>LL</span>
+        </span>
+      </h1>
+      <div class="wall wells">
+        <div class="a"><p class="text">One Cut is an unofficial fan page about two films remembered for a blade.</p></div>
+        <div class="b"><p class="text">There isn’t one here. You brought it.</p></div>
+      </div>
+      <div class="nick" aria-hidden="true"></div>
+      <p class="hint js-only"><span>Finish the cut.</span></p>
+    </div>
+  </section>
+
+  <section class="sheet paper-v editor" id="editor" aria-labelledby="h-editor">
+    <div class="face">
+      <div class="shots" aria-hidden="true">
+        <div class="shot s1" data-field><span class="g" data-ink>M</span></div>
+        <div class="shot s2" data-field><span class="g" data-ink>E</span></div>
+        <div class="shot s3" data-field><span class="g" data-ink>N</span></div>
+        <div class="shot s4" data-field><span class="g" data-ink>K</span></div>
+        <div class="shot s5" data-field><span class="g" data-ink>E</span></div>
+      </div>
+      <div class="text">
+        <h2 id="h-editor">The editor’s cut.</h2>
+        <p>Each shot is half as long as the one before. Nothing in them moves, and still they speed up. Sally Menke edited both volumes. The pulse in them is hers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet paper-k censor" id="censor" aria-labelledby="h-censor">
+    <div class="face">
+      <p class="red" aria-hidden="true"><span class="g r" data-ink>R</span><span class="g e" data-ink>E</span><span class="g d" data-ink>D</span></p>
+      <div class="text">
+        <h2 id="h-censor">The censor’s cut.</h2>
+        <p>Volume 1’s largest fight turns black and white in most releases. Losing the colour kept the film clear of an NC-17, and it nods to the kung fu pictures 1970s television showed that way. The single-film version keeps the red. Cut here and so do you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet paper-w studio" id="studio" aria-labelledby="h-studio">
+    <div class="face">
+      <div class="volume v1" data-field data-region aria-hidden="true">
+        <span class="g one" data-ink>I</span>
+        <span class="g min" data-ink>111</span>
+      </div>
+      <div class="volume v2" data-field data-region>
+        <span class="g one" data-ink aria-hidden="true">I</span>
+        <span class="g min" data-ink aria-hidden="true">137</span>
+        <div class="text">
+          <h2 id="h-studio">The studio’s cut.</h2>
+          <p>This one was not you. Kill Bill was planned and shot as one film, then released as two: 111 minutes in October 2003, 137 in April 2004. The gap falls where the minutes put it. <cite>The Whole Bloody Affair</cite> closes it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet paper-v elsewhere" id="elsewhere" aria-labelledby="h-elsewhere">
+    <div class="face">
+      <div class="ring" aria-hidden="true">
+        <div class="side top" data-field><span class="g" data-ink>SHAW</span></div>
+        <div class="side right" data-field><span class="g" data-ink>WESTERN</span></div>
+        <div class="side bottom" data-field><span class="g" data-ink>SAMURAI</span></div>
+        <div class="side left" data-field><span class="g" data-ink>GRINDHOUSE</span></div>
+      </div>
+      <div class="text">
+        <h2 id="h-elsewhere">The cut from other cinemas.</h2>
+        <p>No side of this sheet is up. Shaw Brothers, whose Shaw Scope card opens Volume 1 and whose star Gordon Liu plays two roles. Samurai pictures, <cite>Lady Snowblood</cite> (1973) among them. Spaghetti westerns. Grindhouse. Tarantino took a piece from each and let the joins show.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet paper-k yours" id="yours" aria-labelledby="h-yours">
+    <div class="face">
+      <div class="picture" id="picture"></div>
+      <div class="text">
+        <h2 id="h-yours">Your cut.</h2>
+        <p id="yours-text">With scripts on, this sheet is built from the five lines you drew on the others.</p>
+        <p class="js-only"><button type="button" class="act" id="save">Save the picture</button></p>
+        <p class="js-only note" id="save-note" role="status"></p>
+      </div>
+      <footer class="small">
+        <p>An unofficial fan page. Not affiliated with or endorsed by the makers of Kill Bill.</p>
+        <p>Set in Dela Gothic One and Zen Kaku Gothic New, both under the SIL Open Font License.</p>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<nav class="slug paper-w" id="slug" aria-label="Sheets">
+  <ol class="index">
+    <li><a href="#line"><span class="n" aria-hidden="true">1</span><span class="l">Line</span></a></li>
+    <li><a href="#editor"><span class="n" aria-hidden="true">2</span><span class="l">Editor</span></a></li>
+    <li><a href="#censor"><span class="n" aria-hidden="true">3</span><span class="l">Censor</span></a></li>
+    <li><a href="#studio"><span class="n" aria-hidden="true">4</span><span class="l">Studio</span></a></li>
+    <li><a href="#elsewhere"><span class="n" aria-hidden="true">5</span><span class="l">Elsewhere</span></a></li>
+    <li><a href="#yours"><span class="n" aria-hidden="true">6</span><span class="l">Yours</span></a></li>
+  </ol>
+  <div class="hands js-only">
+    <button type="button" class="act quiet" id="back" disabled><span class="long">Put it back</span><span class="short">Back</span></button>
+    <button type="button" class="act" id="cut" aria-describedby="cut-help"><span class="long">Cut it</span><span class="short">Cut</span></button>
+    <span class="vh" id="cut-help">Space or Enter cuts. Arrow keys aim the line first. Backspace puts the last sheet back.</span>
+  </div>
+</nav>
+
+<p class="vh" id="say" aria-live="polite"></p>
+
+</body>
+</html>
