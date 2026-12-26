@@ -138,7 +138,7 @@
         red = max(red, 1. - smoothstep(.55, 1., r / reach));
       }
       if (a < .5) red = max(red, smoothstep(0., .08, uThread * 1.4 - uv.y + step(.999, uThread) * 9.));
-      float unlit = max(smoothstep(-.62, -.30, shade), smoothstep(3.3, 3.7, uv.y));
+      float unlit = max(smoothstep(-.62, -.30, shade), smoothstep(3.25, 3.4, uv.y));
       vec3 col = mix(mix(uSlip, uInk, unlit), uCinnabar, red);
       lay(c, col, ink);
     }

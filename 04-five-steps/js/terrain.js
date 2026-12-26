@@ -103,9 +103,10 @@
     screens: new Float32Array(SCREENS.flat()),
   });
 
-  // Where the last line comes down on the last screen depends on the screen's shape.
-  const LAST_AXIS = { wide: 0.66, tall: 0.57 };
-  const shape = (s) => { for (const i of [5, 6]) SCREENS[i][1] = LAST_AXIS[s]; };
+  // Where the last line comes down on the last screen depends on the screen's shape. Low screens come in many
+  // proportions, so there it is a share of the screen and not of the drawing.
+  const LAST_AXIS = { wide: () => 0.66, tall: () => 0.57, low: (crop) => 0.5 + 0.25 * crop };
+  const shape = (s, crop) => { for (const i of [5, 6]) SCREENS[i][1] = LAST_AXIS[s](crop); };
 
   FS.terrain = { height, cleared, shape, GLSL, uniforms };
 })(window.FS = window.FS || {});

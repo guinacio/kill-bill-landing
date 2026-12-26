@@ -7,20 +7,23 @@
     weightFull: 900, weightGone: 100,
     desk: 1138,           // px, geometric mean of the sides of the 1440x900 view this was drawn on
 
+    // Three compositions; style.css decides which one a screen gets. low is a phone on its side, or a zoomed window.
     // The word: size as a share of the view, where the dot of its i sits, where its baseline is.
     word: {
       wide: { em: (w, h) => Math.min(w * 0.60, h * 0.96), dot: 0.292, base: 0.978 },
-      tall: { em: (w, h) => Math.min(w * 0.77, h * 0.62), dot: 0.32, base: 0.962 },
+      tall: { em: (w, h) => Math.min(w * 0.77, h * 0.58), dot: 0.32, base: 0.962 },
+      low: { em: (w, h) => Math.min(w * 0.36, h * 0.88), dot: 0.655, base: 0.965 },
     },
     // The other four points, as shares of the view; on tall screens, of what is left below the text.
     // The first point is the dot of the i.
     points: {
       wide: [[0.618, 0.205], [0.862, 0.335], [0.703, 0.655], [0.925, 0.800]],
       tall: [[0.67, 0.08], [0.90, 0.28], [0.31, 0.16], [0.85, 0.55]],
+      low: [[0.56, 0.30], [0.915, 0.37], [0.83, 0.84], [0.34, 0.82]],
     },
-    heart: { wide: [0.47, 0.52], tall: [0.45, 0.50] },
+    heart: { wide: [0.47, 0.52], tall: [0.45, 0.50], low: [0.66, 0.60] },
     // How much of the drawing a screen shows across, and how many of its lines.
-    crop: (w, h) => { const c = Math.min(1.12, Math.max(0.52, w / h / 1.6)); return [c, w < 700 ? 0.72 : 1]; },
+    crop: (w, h) => { const c = Math.min(1.12, Math.max(0.52, w / h / 1.6)); return [c, w < 700 || h <= 520 ? 0.72 : 1]; },
 
     press: {
       radius: 0.057,      // of the geometric mean of the view's sides
