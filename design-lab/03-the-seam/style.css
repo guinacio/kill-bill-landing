@@ -215,3 +215,7 @@ html:not(.js) :is(.prompts, .ask, .card, .clock, .colophon-tools button, .booth-
   .panned .note { padding-top: 14px; min-width: 0; }
 }
 @media (max-height: 430px) and (min-width: 560px) { #pace { display: none; } }
+
+/* Original programme plates; the animated press remains untouched. */
+.programme-plates { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:420px; margin:24px auto; padding:0 12px; }
+.programme-plates img { display:block; width:100%; height:auto; aspect-ratio:394 / 1050; object-fit:cover; }
