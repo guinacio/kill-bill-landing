@@ -10,6 +10,7 @@
     act2 = document.querySelector('.act-2'), finale = document.querySelector('.finale');
 
   const PAN_FROM = 0.5;       // view heights into Volume 2 at which its first line reaches the left edge; .anchor in the CSS agrees
+  const BAND_FOOT = 16, BAND_MAX = 0.64;      // Volume 2's band: px under its longest note, and the most of the view it may take
   const AIR = [0.12, 0.07];   // bare stock above and below a note, in view heights
   const TUNE = {
     follow: 0.075,            // seconds the picture takes to catch up with the hand
@@ -38,14 +39,45 @@
   let V = null;               // measurements, see measure()
   let press = null, dirty = true, calmNow = calm.matches, snowOn = !calmNow;
 
+  /* Everything a frame writes inline belongs to the layout it was written for. A new layout starts without it. */
+  function wipe() {
+    $('cover-band').style.clipPath = track.style.transform = '';
+    for (const p of track.querySelectorAll('p')) p.style.transform = '';
+    root.style.removeProperty('--band-top'); root.style.removeProperty('--band-h');
+  }
+  /* The same landmarks in every layout, as scroll positions in order: a place in one layout can be found in another. */
+  function landmarks(v) {
+    const { H } = v, read = (top) => top - H * 0.3;
+    const list = [0, v.y1, ...v.trunks.map((t) => read(t[1] + H * AIR[0])), v.y2, v.y2 + v.turnLen, v.y3,
+      ...v.notes.map((n) => (v.panned ? v.y3 + H * PAN_FROM + n.x / TUNE.panPerScroll : read(n.top))), v.y4 - H, v.y5 - H, v.y5 + document.querySelector('.colophon').offsetHeight - H];
+    return list.reduce((out, y) => (out.push(Math.max(y, out.length ? out[out.length - 1] : 0)), out), []);
+  }
+  function carry(from, to, y) {
+    let i = 0; while (i < from.length - 2 && y >= from[i + 1]) i++;
+    return mix(to[i], to[i + 1], clamp((y - from[i]) / Math.max(1, from[i + 1] - from[i]), 0, 1));
+  }
+
   function measure() {
-    const W = root.clientWidth, probe = window.innerHeight;
+    const W = root.clientWidth, probe = window.innerHeight, was = V && V.marks;
     // a phone's toolbar changes the height while scrolling: keep the first height until the width changes
     const H = V && touch.matches && V.W === W && Math.abs(V.H - probe) < 160 ? V.H : probe;
     root.style.setProperty('--h', H + 'px');
     const phone = W < 700, stack = W < 900;
-    act2.classList.toggle('panned', !calmNow);
-    if (!calmNow) {
+    wipe();
+    // Volume 2 lies on one band. The band is as deep as its longest note; if that would bury the picture, the notes go in ordinary flow
+    let panned = !calmNow;
+    act2.classList.toggle('panned', panned);
+    const css = (n) => parseFloat(getComputedStyle(root).getPropertyValue(n));
+    let band = css('--band-top'), bandH = css('--band-h');
+    if (panned) {
+      const need = (Math.max(...[...track.querySelectorAll('p')].map((p) => p.offsetTop + p.offsetHeight)) + BAND_FOOT) / H;
+      if (need > BAND_MAX) act2.classList.toggle('panned', panned = false);
+      else if (need > bandH) {
+        bandH = need; band = Math.min(band, 0.985 - bandH);
+        root.style.setProperty('--band-h', bandH.toFixed(4)); root.style.setProperty('--band-top', band.toFixed(4));
+      }
+    }
+    if (panned) {
       act2.style.setProperty('--run', Math.round(H * (PAN_FROM + 0.95) + (track.scrollWidth - W * 0.1) / TUNE.panPerScroll) + 'px');
     }
     const top = (e) => e.getBoundingClientRect().top + scrollY;
@@ -55,15 +87,17 @@
     const trunks = [...act1.querySelectorAll('.note')].map((e) => { const r = e.getBoundingClientRect(), t = r.top + scrollY; return [r.left, t - H * AIR[0], r.right, t + r.height + H * AIR[1]]; });
     const g = phone ? 6 : 10;
     const wide = Math.max(W, H * 1.55);
-    const notes = [...track.children].map((n) => { const p = n.querySelector('p:last-of-type'); return { p, x: n.offsetLeft, w: n.offsetWidth, pw: p.offsetWidth, pad: parseFloat(getComputedStyle(n).paddingLeft) }; });
+    const notes = [...track.children].map((n) => { const p = n.querySelector('p:last-of-type'); return { p, top: top(n), x: n.offsetLeft, w: n.offsetWidth, pw: p.offsetWidth, pad: parseFloat(getComputedStyle(n).paddingLeft) }; });
     V = { W, H, phone, stack, wide, g, y1, y2, y3, y4, y5, turnLen: turn.offsetHeight - H, trunks, notes, trackW: track.scrollWidth,
-      slip: [box.width, box.height], line: [line.left, line.top + scrollY, line.right, line.bottom + scrollY],
-      band: parseFloat(getComputedStyle(root).getPropertyValue('--band-top')), bandH: parseFloat(getComputedStyle(root).getPropertyValue('--band-h')) };
+      panned, band, bandH, slip: [box.width, box.height], tight: phone || (H - box.height) / 2 < 44,      // tight: no room for the mark beside the open slip
+      line: [line.left, line.top + scrollY, line.right, line.bottom + scrollY] };
     V.keys = keyframes(V);
     const sh = canvas.parentNode.clientHeight;
     V.sheetH = Math.max(sh, probe);
     if (press) press.resize(W, V.sheetH, devicePixelRatio || 1);
     dirty = true;
+    V.marks = landmarks(V);
+    if (was && was.some((y, i) => Math.abs(y - V.marks[i]) > 0.5)) { lastY = carry(was, V.marks, shown === null ? scrollY : lastY); go(lastY); if (shown !== null) shown = lastY; away = null; }
   }
 
   /* Where everything stands at each stop. Between stops every value eases over. */
@@ -74,7 +108,7 @@
     const at = (y, o) => ({ y, ...base, px: 0.5, py: 0.5, hz: 0.6, ky: 0, kx: 0, by: 0, bx: 0, ...o });
     const far = W / H * 1.06, wide = v.wide / H;      // sideways shifts are in view heights
     const tall = { px: phone ? 0.865 : stack ? 0.8 : 0.735, py: 0.5, hz: 0.6, na: phone ? -0.02 : 0.02, nb: phone ? 0.74 : 0.655 };
-    const low = { px: 0.5, py: phone ? 0.25 : 0.265, hz: phone ? 0.40 : 0.44 };
+    const lowHz = Math.min(phone ? 0.40 : 0.44, v.panned ? v.band - 0.03 : 1), low = { px: 0.5, py: Math.min(phone ? 0.25 : 0.265, lowHz - 0.14), hz: lowHz };
     const level = { px: 0.5, py: phone ? 0.44 : 0.47, hz: phone ? 0.60 : 0.63 };
     const turned = { floorB: 0.965, topK: -0.02, hz: 0.6, na: 0.012, nb: 0.985 };
     return [
@@ -127,8 +161,8 @@
     if (document.hidden || !V) return;
     if (snowOn) clock += dt;
     const y = scrollY;
-    if (shown === null) { shown = y; lastY = y; }
-    const before = shown;
+    if (shown === null) shown = y;
+    const before = shown; lastY = y;
     if (calmNow && Math.abs(y - before) > 2) manual = null;
     shown += (y - shown) * (calmNow ? 1 : 1 - Math.exp(-real / TUNE.follow));
     if (Math.abs(y - shown) < 0.05) shown = y;
@@ -178,7 +212,7 @@
     if (!V.stack && y < H) $('cover-band').style.clipPath = `inset(0 0 0 ${Math.max(0, pivot[0] + V.g - V.line[0]).toFixed(1)}px)`;
 
     let tx = OFF[0];
-    if (!calmNow) {
+    if (V.panned) {
       tx = (V.y3 + H * PAN_FROM - shown) * TUNE.panPerScroll;
       track.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
       for (const n of V.notes) {                       // the text waits while its long title goes by
@@ -222,12 +256,13 @@
     // the register mark rides the seam and steps outside the slip when it opens
     const base = phone ? mix(H * 0.43, W * 0.34, ease(12, 70, nowDeg)) : H * 0.437;
     const exit = Math.min(bw / 2 / Math.max(sin, 1e-3), bh / 2 / Math.max(cos, 1e-3)) + 40;
-    const reach = mix(base, Math.min(Math.max(base, exit), (pivot[1] - 38) / Math.max(cos, 1e-3)), calmNow && !(shown > V.y2 - H * 0.45 && shown < V.y3 - H * 0.55) ? 0 : ease(0, 1, open)), hx = pivot[0] + sin * reach, hy = pivot[1] - cos * reach;
+    const edge = Math.min((pivot[1] - 38) / Math.max(cos, 1e-3), (W - 38 - pivot[0]) / Math.max(sin, 1e-3));      // never off the page
+    const reach = Math.min(edge, mix(base, Math.max(base, exit), calmNow && !(shown > V.y2 - H * 0.45 && shown < V.y3 - H * 0.55) ? 0 : ease(0, 1, open))), hx = pivot[0] + sin * reach, hy = pivot[1] - cos * reach;
     hand.style.transform = `translate3d(${hx.toFixed(2)}px,${hy.toFixed(2)}px,0)`;
     hand.style.setProperty('--turn', nowDeg.toFixed(2) + 'deg');
     hand.style.setProperty('--mx', mis[0].toFixed(1) + 'px'); hand.style.setProperty('--my', mis[1].toFixed(1) + 'px');
-    const inNotes = calmNow && ((shown > H * 0.5 && shown < V.y2 - H * 0.45) || (shown > V.y3 - H * 0.55 && shown < V.y4 - H * 0.6));
-    hand.style.visibility = (phone && open > 0.4 && p > 0 && p < 1) || inNotes || hy > V.y5 - scrollY - 30 ? 'hidden' : 'visible';
+    const inNotes = (calmNow && shown > H * 0.5 && shown < V.y2 - H * 0.45) || (!V.panned && shown > V.y3 - H * 0.55 && shown < V.y4 - H * 0.6);
+    hand.classList.toggle('stowed', (V.tight && open > 0.4 && p > 0 && p < 1) || inNotes || hy > V.y5 - scrollY - 30);      // out of sight, still in reach of the keyboard
     const text = nowDeg > 0.3 && nowDeg < 89.7 ? minutes(nowDeg / 90 * TUNE.intermission) : shown < H * 0.5 ? 'Turn the seam' : '';
     if (text !== tagText) { tagText = text; tag.textContent = text; tag.hidden = !text; }
     tag.classList.toggle('flip', hx > W - (nowDeg > 0.3 ? 110 : 160));
@@ -319,15 +354,17 @@
     e.preventDefault(); turnTo(to);
   });
 
-  // someone tabbing into the booth from elsewhere is taken to the intermission
-  slip.addEventListener('focusin', () => { const p = (scrollY - V.y2) / V.turnLen; if (calmNow || (p >= SLOT[1] && p <= SLOT[2])) return; go(yFor(45)); });
+  // someone tabbing into the booth from elsewhere is taken to the intermission; coming back to the window is not tabbing
+  let asleep = false;
+  addEventListener('blur', () => { asleep = true; }); addEventListener('focus', () => setTimeout(() => { asleep = false; }));
+  slip.addEventListener('focusin', () => { if (asleep) return; const p = (scrollY - V.y2) / V.turnLen; if (calmNow || (p >= SLOT[1] && p <= SLOT[2])) return; go(yFor(45)); });
 
   // --- house rules --------------------------------------------------------------------------------
   const still = $('still');
   function hold(on) { snowOn = !on; still.textContent = on ? 'Let it snow' : 'Hold the snow'; dirty = true; }
   still.addEventListener('click', () => hold(snowOn));
   if (calmNow) hold(true);
-  calm.addEventListener('change', () => { calmNow = calm.matches; hold(calmNow); measure(); });
+  calm.addEventListener('change', () => { calmNow = calm.matches; manual = null; hold(calmNow); measure(); });
   addEventListener('resize', measure);
 
   measure();
@@ -335,10 +372,10 @@
   document.fonts.ready.then(measure);
   try { press = await window.createPress(canvas, window.SEAM_PLATES); } catch (err) { console.info('The Seam: no press, using flat plates.', err); }
   if (press) {
-    canvas.addEventListener('webglcontextlost', () => { press = null; root.classList.remove('printed'); root.classList.add('no-press'); dirty = true; });
+    canvas.addEventListener('webglcontextlost', () => { press = null; root.classList.remove('printed'); root.classList.add('no-press'); measure(); });
     measure();
     mis = calmNow ? [...TUNE.restMis] : [26, -15];      // the second plate comes down off register and settles
     root.classList.add('printed'); window.SEAM_PLATES = null;
-  } else root.classList.add('no-press');
+  } else { root.classList.add('no-press'); measure(); }
   dirty = true;
 })();
