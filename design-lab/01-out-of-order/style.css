@@ -40,8 +40,10 @@ html:not(.js) footer { color: var(--worn); }
 
 /* ---------- the bench ---------- */
 
+/* The body is the ruler, one screen tall; the bench is as tall as bench.js makes it from that. */
 .js, .js body { height: 100%; }
-.js #bench { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.js body { height: 100svh; }
+.js #bench { position: relative; width: 100%; height: var(--h); overflow: hidden; user-select: none; -webkit-user-select: none; }
 .js #glass { position: absolute; left: 0; top: 0; display: block; }
 .js #strips { list-style: none; padding: 0; }
 .js:not(.ready) #bench { visibility: hidden; }
@@ -49,6 +51,7 @@ html:not(.js) footer { color: var(--worn); }
 /* The strips are drawn on the canvas; these are the things you can hold. */
 .strip { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .col .strip { width: var(--film); height: calc(var(--foot) * 1.05); margin-left: calc(var(--film) / -2); margin-top: calc(var(--foot) * -1.05); transform-origin: 50% 56.2%; }
+.low .strip { touch-action: pan-y; } /* re-cutting is sideways here, so a swipe up or down can still move the page */
 .row .strip { height: var(--film); width: calc(var(--foot) * 1.05); margin-top: calc(var(--film) / -2); margin-left: calc(var(--foot) * -1.05); transform-origin: 56.2% 50%; }
 .strip.held { cursor: grabbing; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
@@ -59,7 +62,10 @@ html:not(.js) footer { color: var(--worn); }
 #ledger p { position: absolute; font-size: 12px; line-height: 16px; white-space: nowrap; color: var(--worn); }
 #ledger b { color: var(--engraved); font-weight: 700; font-stretch: 112.5%; }
 #ledger span { color: #ff6a50; font-weight: 500; }
-.col #ledger p { top: calc(var(--glass) + 15px); width: var(--pitch); text-align: center; }
+.col { --ledger: 15px; --rail: 62px; --words: 127px; }
+.short { --rail: 38px; --words: 100px; }
+.low { --ledger: 6px; --rail: 22px; --words: 69px; }
+.col #ledger p { top: calc(var(--glass) + var(--ledger)); width: var(--pitch); text-align: center; }
 .col #ledger b { font-size: 14px; }
 .col #ledger span:not(:empty) { margin-left: 9px; }
 #vols p { position: absolute; font-size: 11px; line-height: 16px; color: var(--worn); white-space: nowrap; }
@@ -75,46 +81,60 @@ html:not(.js) footer { color: var(--worn); }
 #block { position: absolute; color: #0c0b0b; touch-action: none; cursor: grab; will-change: transform; }
 #block.held { cursor: grabbing; }
 #block:active { scale: 0.97; }
-#block svg { display: block; width: 124px; height: 52px; }
+#block svg { display: block; }
 #block .body { fill: var(--yellow); }
 #block .slot { fill: #0c0b0b; }
 #block .grip { stroke: #0c0b0b; stroke-width: 1.4; }
 #block .pin { fill: #0c0b0b; }
 #block span { position: absolute; font-weight: 800; font-stretch: 75%; font-size: 13px; line-height: 1; letter-spacing: -0.02em; }
-.col .rail { left: 0; right: 0; top: calc(var(--glass) + 62px); height: 52px; }
-.short .rail { top: calc(var(--glass) + 38px); }
-.col .rail::before { content: ''; position: absolute; left: var(--start); right: var(--start); top: 26px; height: 2px; background: #2c323f; }
-.col #block { left: -62px; top: 0; width: 124px; height: 52px; }
-.col #block span { left: 15px; top: 19px; font-size: 14px; }
-.col .track { top: 0; line-height: 52px; background: var(--bezel-ink); padding: 0 14px 0 0; }
-.col .track-pull { left: calc(var(--start) + 143px); }
-.col .track-push { right: calc(var(--start) + 143px); padding: 0 0 0 14px; }
+.col .rail { left: 0; right: 0; top: calc(var(--glass) + var(--rail)); height: var(--block-b); }
+.col .rail::before { content: ''; position: absolute; left: var(--start); right: var(--start); top: calc(var(--block-b) / 2); height: 2px; background: #2c323f; }
+.col #block { left: calc(var(--block-a) / -2); top: 0; }
+.col :is(#block, #block svg) { width: var(--block-a); height: var(--block-b); }
+.col #block span { left: 15px; top: calc(var(--block-b) / 2 - 7px); font-size: 14px; }
+.low #block span { left: 12px; font-size: 12.5px; }
+.col .track { top: 0; display: flex; align-items: center; min-height: var(--block-b); max-width: calc(var(--span) - var(--block-a) - 30px); white-space: normal; line-height: 18px; background: var(--bezel-ink); padding: 0 14px 0 0; }
+.col .track-pull { left: calc(var(--start) + var(--block-a) + 19px); }
+.col .track-push { right: calc(var(--start) + var(--block-a) + 19px); padding: 0 0 0 14px; }
+.low .track { font-size: 13px; line-height: 16px; }
 @keyframes tug { 0%, 100% { translate: 0 0; } 30% { translate: 15px 0; } 52% { translate: -3px 0; } 70% { translate: 2px 0; } }
 @keyframes tug-down { 0%, 100% { translate: 0 0; } 30% { translate: 0 12px; } 52% { translate: 0 -3px; } 70% { translate: 0 2px; } }
 .col .tug { animation: tug 0.85s cubic-bezier(0.3, 0, 0.3, 1); }
 .row .tug { animation: tug-down 0.85s cubic-bezier(0.3, 0, 0.3, 1); }
 
-.col .head { position: absolute; left: var(--start); top: calc(var(--glass) + 130px); width: calc(var(--pitch) * 3); }
+/* Under a wide bench the words flow: a long remark pushes the small print down, it never runs into it. */
+#bench.col { display: grid; grid-template: auto 1fr / calc(var(--pitch) * 3) minmax(0, 1fr); padding: calc(var(--glass) + var(--words)) var(--start) 5px; overflow: clip visible; }
+.col :is(#strips, #ledger, #vols) { position: absolute; left: 0; right: 0; top: 0; }
+.col :is(.head, .verdict, footer) { position: relative; } /* above the canvas */
+.col .head { padding-top: 3px; }
 .col h1 { font-size: min(23px, calc(var(--pitch) * 0.168)); white-space: nowrap; }
 .col .head p { width: calc(var(--pitch) * 2.95); font-size: clamp(11px, 0.85vw, 13px); }
 .head p { font-size: 12px; line-height: 17px; margin-top: 6px; color: var(--engraved); }
-.col .verdict { position: absolute; left: calc(var(--start) + var(--pitch) * 3); width: calc(var(--pitch) * 7); top: calc(var(--glass) + 127px); display: grid; grid-template-columns: calc(var(--pitch) * 4.7) 1fr; column-gap: calc(var(--pitch) * 0.3); }
-#remark { font-size: 15px; line-height: 20px; font-weight: 500; font-stretch: 87.5%; text-wrap: pretty; min-height: 60px; }
+.col .verdict { display: grid; align-content: start; grid-template-columns: calc(var(--pitch) * 4.7) 1fr; column-gap: calc(var(--pitch) * 0.3); }
+#remark { font-size: clamp(12.5px, 1.042vw, 15px); line-height: 20px; font-weight: 500; font-stretch: 87.5%; text-wrap: pretty; min-height: 60px; }
 .tally { font-size: 12px; line-height: 17px; color: var(--worn); }
 #tally { color: var(--engraved); font-weight: 700; }
 #undo { color: var(--engraved); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--yellow); text-underline-offset: 4px; position: relative; white-space: nowrap; }
 #undo::after { content: ''; position: absolute; inset: -14px -10px; }
 #undo[hidden] { display: none; }
-.js footer { position: absolute; color: var(--worn); font-size: 10px; line-height: 14px; }
-.col footer { left: var(--start); right: var(--start); bottom: 5px; }
+.js footer { color: var(--worn); font-size: 11px; line-height: 14px; }
+.col footer { grid-column: 1 / -1; align-self: end; }
+.short #remark { line-height: 18px; min-height: 0; }
 
-.col.short .head { top: calc(var(--glass) + 103px); }
-.col.short .verdict { top: calc(var(--glass) + 100px); }
-.col.short #remark { font-size: clamp(12.5px, 1.04vw, 15px); line-height: 18px; min-height: 0; }
+.low#bench { grid-template-columns: 236px minmax(0, 1fr); column-gap: 18px; padding-bottom: 4px; }
+.low .head { padding-top: 0; }
+.low h1 { font-size: 14px; }
+.low .head p { width: auto; margin-top: 3px; font-size: 11px; line-height: 14px; text-wrap: balance; }
+.low .verdict { grid-template-columns: none; row-gap: 3px; }
+.low #remark { font-size: 12px; line-height: 15px; font-stretch: 75%; }
+.low .tally { font-size: 11px; line-height: 14px; }
+.low footer { padding-top: 3px; font-size: 10.5px; line-height: 13px; letter-spacing: -.02em; }
 
 /* ---------- a strip pulled out to be read ---------- */
 
-.js .note { position: absolute; display: none; color: var(--bezel-ink); user-select: text; -webkit-user-select: text; }
+/* The note is held to the panel the folded strips leave it: no column can grow past it, and what is too tall scrolls.
+   The 6 px on either side are room for a focus ring. */
+.js .note { position: absolute; display: none; color: var(--bezel-ink); user-select: text; -webkit-user-select: text; grid-template-columns: minmax(0, 1fr); align-content: safe center; padding: 0 6px; overflow: hidden auto; }
 .js .note.open { display: grid; }
 .note h2 { font-weight: 800; font-stretch: 112.5%; letter-spacing: -0.045em; line-height: 1.05; text-wrap: balance; }
 .js .place { font-weight: 700; font-size: 12px; line-height: 17px; }
@@ -125,13 +145,20 @@ html:not(.js) footer { color: var(--worn); }
 .note :focus-visible { outline-color: var(--pencil); }
 @keyframes lit { from { opacity: 0; } }
 .js .note.open > * { animation: lit 0.28s 0.16s backwards; }
-.col .note { left: var(--panel-at); top: 0; width: var(--panel); height: var(--glass); align-content: center; row-gap: 14px; }
+.col .note { left: calc(var(--panel-at) - 6px); top: 0; width: calc(var(--panel) + 12px); height: var(--glass); row-gap: 14px; }
 .col .note .gate { width: 100%; height: calc(var(--glass) - 390px); min-height: 150px; max-height: 380px; margin-bottom: 8px; }
 .col .note h2 { font-size: clamp(24px, 2.3vw, 38px); }
-.short .note { grid-template-columns: 318px 1fr; column-gap: 24px; row-gap: 10px; }
-.short .note .gate { width: 318px; height: 156px; min-height: 0; grid-row: 1 / 3; margin-bottom: 6px; }
-.short .note h2 { font-size: 22px; align-self: end; }
-.short .note :is(.text, .note-foot) { grid-column: 1 / -1; }
+.side .note { grid-template-columns: 318px minmax(0, 1fr); column-gap: 24px; row-gap: 10px; }
+.side .note .gate { width: 318px; height: 156px; min-height: 0; grid-row: 1 / 3; margin-bottom: 6px; }
+.side .note h2 { font-size: 22px; align-self: end; }
+.side .note :is(.text, .note-foot) { grid-column: 1 / -1; }
+.slim .note { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding-block: 6px; }
+.slim .note > * { grid-column: 1 / -1; }
+.slim .note h2 { font-size: clamp(17px, calc(var(--glass) * 0.075), 20px); }
+.slim .place { font-size: 11px; line-height: 15px; text-wrap: balance; }
+.slim .text { font-size: 13px; line-height: 18px; font-stretch: 78%; }
+.slim .note .gate { grid-area: 4 / 1; width: auto; height: clamp(44px, calc(var(--glass) * 0.5 - 74px), min(120px, calc(var(--panel) * 0.21))); min-height: 0; aspect-ratio: 1.95; margin: 3px 0 0; }
+.slim .note .note-foot { grid-area: 4 / 2; font-size: 11px; line-height: 15px; }
 
 /* ---------- the bench turned: strips run across, the block runs down the right edge ---------- */
 
@@ -152,8 +179,8 @@ html:not(.js) footer { color: var(--worn); }
 .row #remark { font-size: 13px; line-height: 18px; min-height: 36px; font-stretch: 78%; }
 .row #how:has(~ #undo:not([hidden])) { display: none; }
 .row .tally { margin-top: 6px; font-size: 11px; line-height: 15px; }
-.row footer { left: 16px; right: 14px; bottom: 6px; font-size: 9px; line-height: 12px; }
-.row .note { left: 14px; top: var(--panel-at); height: var(--panel); width: calc(var(--glass) - 24px); align-content: center; row-gap: 9px; }
+.row footer { position: absolute; left: 16px; right: 14px; bottom: 6px; font-size: 11px; line-height: 13px; }
+.row .note { left: 8px; top: var(--panel-at); height: var(--panel); width: calc(var(--glass) - 12px); row-gap: 9px; }
 .row .note .gate { width: min(100%, calc(var(--panel) * var(--gate-share, 0.3) * 1.95)); height: auto; aspect-ratio: 1.95; }
 .row .note h2 { font-size: clamp(18px, 4.6vw, 34px); }
 .tiny #study-line { display: none; }
