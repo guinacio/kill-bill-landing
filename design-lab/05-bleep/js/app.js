@@ -100,7 +100,7 @@
       if (bar.heldFor < bar.holdMs) ui.hint.textContent = 'Longer.';
       bleep(bar, 260);
     },
-    keep(bar) {
+    keep(bar) { window.KBCinema?.cue('uncover', false);
       bar.retire();
       const n = down().length;
       ui.hint.textContent = n ? 'That one stays off.' : '';
@@ -112,7 +112,7 @@
 
   async function letGo() {
     if (phase !== 'barred') return;
-    phase = 'leaving';
+    phase = 'leaving'; window.KBCinema?.cue('uncover', false);
     refresh();
     await wait(T.beat);
     let cut = false;

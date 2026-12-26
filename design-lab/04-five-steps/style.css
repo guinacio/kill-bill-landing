@@ -12,10 +12,10 @@
 @font-face { font-family: 'Grenze Fallback'; src: local('Georgia'); size-adjust: 84%; }
 
 :root {
-  --celadon: #a9c6b7;
-  --ink: #0c1915;
+  --celadon: #e6c65d;
+  --ink: #1a1713;
   --cinnabar: #b92710;
-  --slip: #f0f8f2;
+  --slip: #fff3cc;
   --m: 24px;
   --bar: calc(var(--text) + 54px);
   --vh: 100vh;
