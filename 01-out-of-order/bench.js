@@ -32,18 +32,22 @@
 
   /* ---------- layout ---------- */
 
+  const LEAST = { row: 560, col: 320 }; /* below this the bench keeps its height and the page scrolls */
+  const FOLD = 4;                       /* the least a folded strip still shows of itself */
   function layout() {
-    const w = el.bench.clientWidth, h = el.bench.clientHeight, row = w / h < 0.95;
-    const l = { w, h, row, dpr: Math.min(2, window.devicePixelRatio || 1) };
+    const w = el.bench.clientWidth, view = document.body.clientHeight;
+    /* which way round is asked of the whole window: a scroll bar coming or going must not turn the bench */
+    const row = window.innerWidth / Math.max(view, LEAST.row) < 0.95, h = Math.max(view, row ? LEAST.row : LEAST.col);
+    const l = { w, h, view, row, dpr: Math.min(2, window.devicePixelRatio || 1) };
     if (!row) {
       l.margin = Math.max(14, w * 0.013);
       l.start = l.margin; l.pitch = (w - l.margin * 2) / 10; l.W = l.pitch * 0.925;
-      l.short = h < 780; l.bezel = l.short ? 180 : 214; l.glass = h - l.bezel; l.foot = l.glass - clamp(h * 0.088, 44, 96);
+      l.short = h < 780; l.low = h < 560; l.bezel = l.low ? clamp(h * 0.375, 149, 180) : l.short ? 180 : 214; l.glass = h - l.bezel; l.foot = l.glass - clamp(h * 0.088, l.low ? 36 : 44, 96);
       const p = l.W * film.STOCK.pitch;
       l.geom = { row, W: l.W, pitch: p, tail: p * 1.42, numeral: p * 4 };
       l.geom.frames = clamp(Math.round((l.foot - l.geom.tail - l.geom.numeral * 0.9) / p), 3, 9);
     } else {
-      l.top = clamp(h * 0.075, 58, 84); l.bottom = clamp(h * 0.19, 158, 196); l.bezel = clamp(w * 0.17, 66, 116);
+      l.top = clamp(h * 0.075, 58, 84); l.bottom = clamp(h * 0.19, 168, 196); l.bezel = clamp(w * 0.17, 66, 116);
       l.start = l.top + 5; l.pitch = (h - l.top - l.bottom - 10) / 10; l.W = l.pitch * 0.925;
       l.glass = w - l.bezel; l.foot = l.glass - clamp(w * 0.115, 42, 80);
       const image = l.W * (film.STOCK.imageTo - film.STOCK.imageFrom);
@@ -55,17 +59,26 @@
     g.L = g.tail + g.frames * g.pitch + g.numeral + g.lead * g.pitch;
     l.span = l.pitch * 10; l.slot = (i) => l.start + (i + 0.5) * l.pitch;
     l.pivot = l.foot * 0.46;
-    l.block = row ? { across: 46, along: 96 } : { across: 124, along: 52 };
+    l.block = row ? { across: 46, along: 96 } : l.low ? { across: 105, along: 44 } : { across: 124, along: 52 };
     l.railFrom = l.start + (row ? l.block.along : l.block.across) / 2 + 2; l.railTo = l.start + l.span - (row ? l.block.along : l.block.across) / 2 - 2;
-    l.tiny = row && h < 760;
-    l.panel = row ? (l.tiny ? l.span * 0.87 : clamp(l.span * 0.715, 360, w > 600 ? 520 : 480)) : Math.min(w * 0.45, Math.max(600, l.glass * 0.86));
+    l.tiny = row && h < 760; l.terse = row || l.pitch < 84;
+    l.gap = row ? 14 : l.low ? 16 : 26;
+    if (row) l.panel = l.tiny ? l.span * 0.87 : clamp(l.span * 0.715, 360, w > 600 ? 520 : 480);
+    else {
+      /* a note takes the width it reads best at; on a narrow bench it takes what the other nine can spare by folding up */
+      const spare = l.span - 3 * (l.W + l.gap) - 7 * FOLD;
+      l.panel = Math.min(Math.max(600, l.glass * 0.86), Math.max(w * 0.45, Math.min(600, spare)));
+      /* and is set by the room it got: beside its frame study if it is wide, with a small one at its foot if it is not */
+      l.side = l.short && l.panel >= 560 && l.glass >= 330; l.slim = l.short && !l.side;
+    }
     return l;
   }
 
   function applyLayout() {
     L = layout();
     const css = el.bench.style, set = (k, v) => css.setProperty(k, typeof v === 'number' ? v.toFixed(2) + 'px' : v);
-    el.bench.classList.toggle('row', L.row); el.bench.classList.toggle('col', !L.row); el.bench.classList.toggle('short', !!L.short); el.bench.classList.toggle('tiny', !!L.tiny); el.bench.classList.toggle('roomy', L.row && L.w > 600);
+    const kinds = { row: L.row, col: !L.row, short: L.short, low: L.low, side: L.side, slim: L.slim, tiny: L.tiny, roomy: L.row && L.w > 600 };
+    Object.keys(kinds).forEach((k) => el.bench.classList.toggle(k, !!kinds[k]));
     set('--w', L.w); set('--h', L.h); set('--glass', L.glass); set('--bezel', L.bezel); set('--pitch', L.pitch); set('--start', L.start); set('--foot', L.foot); set('--film', L.W);
     set('--top', L.top || 0); set('--bottom', L.bottom || 0); set('--panel', L.panel); set('--block-a', L.block.across); set('--block-b', L.block.along); set('--span', L.span);
     FILM.forEach((n, i) => { const d = el.ledger.children[i].style; d.left = L.row ? '' : (L.start + i * L.pitch).toFixed(1) + 'px'; d.top = L.row ? L.slot(i).toFixed(1) + 'px' : ''; });
@@ -100,8 +113,8 @@
     for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(14,17,24,${0.16 - i * 0.017})`; at(row ? y0 : 0, glass - 1 - i, row ? y1 - y0 : w, 1); }
     g.fillStyle = '#39404f'; at(row ? y0 : 0, glass, row ? y1 - y0 : w, 1);
     g.fillStyle = '#e9e7de';
-    for (let i = 0; i < 10; i++) if (!row) at(L.slot(i) - 1, glass, 2, 11);
-    for (let i = 0; i <= 10; i++) { const vol = i === 5; if (row && !vol) continue; g.fillStyle = vol ? '#e9e7de' : '#69707f'; at(L.start + i * L.pitch - 0.5, glass, 1, vol ? (row ? 20 : L.short ? 34 : 52) : 5); }
+    for (let i = 0; i < 10; i++) if (!row) at(L.slot(i) - 1, glass, 2, L.low ? 6 : 11);
+    for (let i = 0; i <= 10; i++) { const vol = i === 5; if (row && !vol) continue; g.fillStyle = vol ? '#e9e7de' : '#69707f'; at(L.start + i * L.pitch - 0.5, glass, 1, vol ? (row ? 20 : L.low ? 20 : L.short ? 34 : 52) : 5); }
     return c;
   }
 
@@ -134,9 +147,9 @@
       FILM.forEach((c) => place(c, L.start + (u[c] + 0.5) * L.pitch, tidy[c], { lie: lie[c], lift: lift[c], spring: TUNE.fetch }));
       FILM.forEach((c) => { out[c].v += lift[c] * glass * (near[c] ? TUNE.pullNear : TUNE.pull); });
     } else if (state.open) {
-      const at = state.order.indexOf(state.open), n = 10, gap = L.row ? 14 : 26, left = at, right = n - 1 - at;
+      const at = state.order.indexOf(state.open), n = 10, gap = L.gap, left = at, right = n - 1 - at;
       const groups = (left ? 1 : 0) + (right ? 1 : 0), room = L.span - L.W * (1 + groups) - L.panel - gap * (1 + groups);
-      const fold = Math.max(4, room / Math.max(1, n - 1 - groups));
+      const fold = Math.max(FOLD, room / Math.max(1, n - 1 - groups));
       const over = Math.max(0, L.W * (1 + groups) + fold * (n - 1 - groups) + L.panel + gap * (1 + groups) - L.span); /* a small bench lets the folded strips slide off its edges */
       let x = L.start - (left ? over / groups : 0); const pos = [];
       for (let i = 0; i < left; i++) pos[i] = x + i * fold + L.W / 2;
@@ -150,7 +163,7 @@
       const lie = loosePose(state.order);
       state.order.forEach((c, i) => place(c, L.slot(i), state.developed ? (cutIsTidy(i) ? 1 : 0.35) : 0, { lie: lie[c] }));
     }
-    if (state.drag && state.drag.live) { const d = state.drag; Object.assign(out[d.n], { u: d.u, v: d.v, rot: 0, bow: 0, lift: 0.85, held: true }); }
+    if (state.drag) { const d = state.drag; Object.assign(out[d.n], { u: d.u, v: d.v, rot: 0, bow: 0, lift: 0.85, held: true }); }
     else if (state.hover && !state.open && !line) out[state.hover].v += L.row ? 5 : 9;
     return out;
   }
@@ -184,7 +197,7 @@
     if (Math.abs(f - state.focusAmt) > 0.004) { state.focusAmt += (f - state.focusAmt) * (quick ? 1 : Math.min(1, dt * 9)); busy = true; } else state.focusAmt = f;
     if (state.open) state.focus = [state.panelAt - L.W, state.panelAt + L.panel];
     busy = lampStep(dt) || busy;
-    return busy || !!state.play || state.blockDrag || !!(state.drag && state.drag.live);
+    return busy || !!state.play || state.blockDrag || !!state.drag;
   }
 
   /* Tape goes on by itself wherever two strips that belong together lie together. */
@@ -265,25 +278,31 @@
     const ms = state.line.fetch.map((f) => TUNE.msSlot + TUNE.msDistance * f.distance), sum = ms.reduce((a, b) => a + b, 0), k = Math.min(1, TUNE.msMax / sum);
     state.line.ms = ms.map((x) => x * k);
   }
+  const endOf = (dir) => (dir > 0 ? TUNE.bTo : TUNE.bFrom), resting = (dir) => Math.abs(endOf(dir) - state.b) <= 0.02;
   function playBlock(dt) {
     const dir = state.play, line = state.line;
     if (!line) return false;
-    const end = dir > 0 ? TUNE.bFrom : TUNE.bTo;
-    if (state.wind > 0) { state.wind = Math.max(0, state.wind - dt); state.b = end - dir * TUNE.windBack * smooth(1 - state.wind / TUNE.wind); return true; }
-    const k = clamp(Math.floor(state.b + TUNE.lead), 0, 9), left = dir > 0 ? TUNE.bTo - state.b : state.b - TUNE.bFrom;
-    const want = dir * Math.min((1000 / line.ms[k]) * (dir < 0 ? 1.2 : 1), left * 11 + 0.5);
+    if (state.wind > 0) { state.wind = Math.max(0, state.wind - dt); state.b = endOf(-dir) - dir * TUNE.windBack * smooth(1 - state.wind / TUNE.wind); return true; }
+    /* `left` is signed: a pull called off while it was being drawn back comes to its stop from behind */
+    const k = clamp(Math.floor(state.b + TUNE.lead), 0, 9), left = endOf(dir) - state.b;
+    const want = Math.sign(left) * Math.min((1000 / line.ms[k]) * (dir < 0 ? 1.2 : 1), Math.abs(left) * 11 + 0.5);
+    const past = dir * left < 0 && dir * state.blockV > 0;
+    if (past || resting(dir)) { finish(dir > 0); return true; }
     state.blockV += (want - state.blockV) * Math.min(1, dt * 13);
     state.b = clamp(state.b + state.blockV * dt, TUNE.bFrom - TUNE.windBack, TUNE.bTo + TUNE.windBack);
-    if (left <= 0.02) finish(dir > 0);
-    else ledger(dir);
+    ledger();
     return true;
   }
+  /* Send the block to one end from wherever it is. It is drawn back first only when it leaves from the other end at rest. */
   function pullBlock(dir) {
     thread();
-    if (!state.play && (state.b === TUNE.bFrom || state.b === TUNE.bTo)) { state.wind = TUNE.wind; state.blockV = 0; }
-    state.play = dir;
-    el.block.setAttribute('aria-pressed', String(dir > 0));
-    if (still.matches) { state.b = dir > 0 ? TUNE.bTo : TUNE.bFrom; finish(dir > 0); }
+    if (still.matches || resting(dir)) finish(dir > 0);
+    else if (state.play !== dir) {
+      if (!state.play) state.blockV = 0;
+      state.wind = !state.play && resting(-dir) ? TUNE.wind : 0;
+      state.play = dir;
+      el.block.setAttribute('aria-pressed', String(dir > 0));
+    }
     wake();
   }
   function finish(done) {
@@ -309,7 +328,7 @@
     if (key === ledgerKey) return; ledgerKey = key;
     row.forEach((c, i) => {
       const d = i - (c - 1), out = el.ledger.children[c - 1].lastChild;
-      out.textContent = d ? (L.row ? (d > 0 ? '+' : '\u2212') + Math.abs(d) : `${Math.abs(d)} ${d > 0 ? 'later' : 'earlier'}`) : '';
+      out.textContent = d ? (L.terse ? (d > 0 ? '+' : '\u2212') + Math.abs(d) : `${Math.abs(d)} ${d > 0 ? 'later' : 'earlier'}`) : '';
     });
   }
   function commit(ctx) {
@@ -318,6 +337,7 @@
     el.state.textContent = story ? 'The ten chapters, as they happened, by our reading.' : asFilm ? 'The ten chapters, as the films play them.' : 'The ten chapters, as you play them.';
     el.tally.textContent = j === 9 ? 'All 9 joins hold.' : `${j || 'None'} of 9 joins hold${j === 1 ? 's' : ''}.`.replace('None of 9 joins hold', 'None of the 9 joins hold');
     el.undo.hidden = cut.same(o, state.developed ? STORY : FILM);
+    el.pull.setAttribute('aria-hidden', String(state.developed)); el.push.setAttribute('aria-hidden', String(!state.developed)); /* the rail says one thing at a time, seen or heard */
     o.forEach((c, i) => byN(c).button.setAttribute('aria-label', `${called(c)}, ${OOO.chapter(c).title}. ${ORD[i]} of ten.`));
     /* reading order follows the bench; the focused strip is never detached */
     const held = document.activeElement && document.activeElement.closest('#strips > li'), items = o.map((c) => byN(c).item), pin = held ? items.indexOf(held) : -1;
@@ -329,6 +349,34 @@
   }
   let sayTimer = 0, remarkTimer = 0;
   function say(text) { clearTimeout(sayTimer); sayTimer = setTimeout(() => { el.live.textContent = text; }, 120); }
+
+  /* ---------- the hand ---------- */
+
+  /* One hand on the bench at a time. The first pointer down holds what it touched; every other pointer is
+     ignored until it lets go, and a hold ends exactly once, however it ends. What can be held says when it
+     is `free` to be taken, and hears `lift`, `move` and `drop` (meant, or taken away), or `tap` if it never moved. */
+  let hand = null;
+  function holdable(target, on) {
+    let skip = false;
+    const point = (e) => { const top = el.bench.getBoundingClientRect().top; return L.row ? { u: e.clientY - top, v: e.clientX } : { u: e.clientX, v: e.clientY - top }; };
+    const mine = (e) => hand && hand.target === target && hand.id === e.pointerId;
+    const end = (e) => {
+      if (!mine(e)) return;
+      const { live } = hand; hand = null;
+      if (!live) return;
+      skip = true; setTimeout(() => { skip = false; }, 60); /* the click that follows a drag is not a press */
+      on.drop(e.type === 'pointerup');
+    };
+    target.addEventListener('pointerdown', (e) => { if (hand || e.button || !on.free()) return; target.setPointerCapture(e.pointerId); hand = { target, id: e.pointerId, from: point(e), live: false }; });
+    target.addEventListener('pointermove', (e) => {
+      if (!mine(e)) return;
+      const p = point(e);
+      if (!hand.live) { if (on.reach(p.u - hand.from.u, p.v - hand.from.v) < TUNE.dragStart) return; hand.live = true; on.lift(hand.from); }
+      on.move(p);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => target.addEventListener(type, end));
+    target.addEventListener('click', (e) => { if (!skip && !hand) on.tap(e); });
+  }
 
   /* ---------- strips under the hand ---------- */
 
@@ -343,33 +391,22 @@
     if (!state.developed && cut.same(state.order, STORY)) pullBlock(1); /* earned: the light runs by itself */
   }
 
-  function onDown(e, s) {
-    if (e.button || state.line) return;
-    const p = L.row ? { u: e.clientY - top(), v: e.clientX } : { u: e.clientX, v: e.clientY - top() };
-    state.drag = { n: s.n, id: e.pointerId, u0: p.u, v0: p.v, du: s.u - p.u, dv: s.v - p.v, u: s.u, v: s.v, pivot: clamp(s.v - p.v, 40, L.geom.L), from: state.order.indexOf(s.n), start: state.order.slice(), live: false };
-    s.button.setPointerCapture(e.pointerId);
+  function lift(s, p) {
+    const du = state.open ? 0 : s.u - p.u; close(false);
+    state.drag = { n: s.n, du, dv: s.v - p.v, u: s.u, v: s.v, pivot: clamp(s.v - p.v, 40, L.geom.L), from: state.order.indexOf(s.n), start: state.order.slice() };
+    s.button.classList.add('held'); el.bench.classList.add('dragging');
   }
-  const top = () => el.bench.getBoundingClientRect().top;
-  function onMove(e, s) {
-    const d = state.drag; if (!d || d.id !== e.pointerId) return;
-    const p = L.row ? { u: e.clientY - top(), v: e.clientX } : { u: e.clientX, v: e.clientY - top() };
-    if (!d.live) {
-      if (Math.hypot(p.u - d.u0, p.v - d.v0) < TUNE.dragStart) return;
-      d.live = true; s.button.classList.add('held'); el.bench.classList.add('dragging');
-      if (state.open) { close(false); d.du = 0; }
-    }
+  function carry(s, p) {
+    const d = state.drag;
     d.u = clamp(p.u + d.du, L.start + L.W * 0.3, L.start + L.span - L.W * 0.3);
     const v = p.v + d.dv - L.foot; d.v = L.foot + v / (1 + Math.abs(v) / (L.row ? 90 : 220));
     const at = clamp(Math.round((d.u - L.start) / L.pitch - 0.5), 0, 9);
     if (at !== state.order.indexOf(s.n)) state.order = cut.move(state.order, s.n, at);
     wake();
   }
-  function onUp(e, s) {
-    const d = state.drag; if (!d || d.id !== e.pointerId) return;
-    state.drag = null; s.button.classList.remove('held'); el.bench.classList.remove('dragging');
-    if (!d.live) return;
-    s.skipClick = true; setTimeout(() => { s.skipClick = false; }, 60);
-    if (e.type === 'pointercancel') state.order = d.start;
+  function lay(s, meant) {
+    const d = state.drag; state.drag = null; s.button.classList.remove('held'); el.bench.classList.remove('dragging');
+    if (!meant) state.order = d.start;
     else if (state.order.indexOf(s.n) !== d.from) { state.moves += 1; state.carry = 0; after(s.n); }
     wake();
   }
@@ -377,8 +414,8 @@
     const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key], ends = { Home: 0, End: 9 }[e.key];
     if (by === undefined && ends === undefined) return;
     e.preventDefault();
-    if (state.line) return;
-    if (state.open) close(false);
+    if (state.line || hand) return;
+    close(false);
     const at = state.order.indexOf(s.n), to = clamp(ends === undefined ? at + by : ends, 0, 9);
     if (reorder(s.n, to, `${called(s.n)}, now ${ORD[to]} of ten. `)) wake();
   }
@@ -452,12 +489,10 @@
       s.button = make('button', { type: 'button', className: 'strip' });
       s.button.setAttribute('aria-expanded', 'false'); s.button.setAttribute('aria-controls', 'note-' + s.n); s.button.setAttribute('aria-describedby', 'how-keys');
       s.item.insertBefore(s.button, s.item.firstChild);
-      s.button.addEventListener('pointerdown', (e) => onDown(e, s)); s.button.addEventListener('pointermove', (e) => onMove(e, s));
-      s.button.addEventListener('pointerup', (e) => onUp(e, s)); s.button.addEventListener('pointercancel', (e) => onUp(e, s));
-      s.button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !state.drag) { state.hover = s.n; wake(); } });
+      holdable(s.button, { free: () => !state.line, reach: Math.hypot, lift: (p) => lift(s, p), move: (p) => carry(s, p), drop: (meant) => lay(s, meant), tap: () => open(s.n) });
+      s.button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !hand) { state.hover = s.n; wake(); } });
       s.button.addEventListener('pointerleave', () => { if (state.hover === s.n) { state.hover = 0; wake(); } });
       s.button.addEventListener('keydown', (e) => onKey(e, s));
-      s.button.addEventListener('click', () => { if (!s.skipClick) open(s.n); });
     });
     make('p', { id: 'how-keys', className: 'sr', textContent: 'Arrow keys move this strip along the bench. Enter opens its note.' }, el.bench);
 
@@ -475,36 +510,31 @@
     el.undo.addEventListener('click', () => { state.order = (state.developed ? STORY : FILM).slice(); state.moves = 0; state.carry = 0; commit({ by: 'undo' }); el.block.focus({ preventScroll: true }); wake(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
     el.canvas.addEventListener('pointerdown', () => close(false));
-    let timer = 0; window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (el.bench.clientWidth !== L.w || el.bench.clientHeight !== L.h) { ledgerKey = ''; close(false); applyLayout(); ledger(); } }, 80); });
+    /* the body is one screen tall and as wide as the bench, so it also tells when a scroll bar has come or gone */
+    let timer = 0; new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (el.bench.clientWidth !== L.w || document.body.clientHeight !== L.view) { ledgerKey = ''; close(false); applyLayout(); ledger(); } }, 80); }).observe(document.body);
     document.addEventListener('visibilitychange', () => { prev = 0; });
   }
 
   function blockEvents() {
-    let grab = null;
-    const at = (e) => (L.row ? e.clientY - top() : e.clientX);
-    el.block.addEventListener('pointerdown', (e) => { if (e.button) return; el.block.setPointerCapture(e.pointerId); grab = { id: e.pointerId, from: at(e), off: blockAt() - at(e), dir: 0, last: at(e), live: false }; });
-    el.block.addEventListener('pointermove', (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const p = at(e);
-      if (!grab.live) { if (Math.abs(p - grab.from) < TUNE.dragStart) return; grab.live = true; thread(); state.blockDrag = true; el.block.classList.add('held'); }
-      if (Math.abs(p - grab.last) > 2) { grab.dir = Math.sign(p - grab.last); grab.last = p; }
-      state.b = lerp(TUNE.bFrom, TUNE.bTo, clamp((p + grab.off - L.railFrom) / (L.railTo - L.railFrom), 0, 1)); state.blockV = 0;
-      ledger(); wake();
+    let off = 0, was = 0, dir = 0; /* dir is the way the block last went, not the way the hand did: against a stop they differ */
+    holdable(el.block, {
+      free: () => true, reach: Math.abs,
+      lift(p) { thread(); was = blockAt(); off = was - p.u; dir = 0; state.play = 0; state.wind = 0; state.blockV = 0; state.blockDrag = true; el.block.classList.add('held'); },
+      move(p) {
+        const at = clamp(p.u + off, L.railFrom, L.railTo);
+        if (Math.abs(at - was) > 2) { dir = Math.sign(at - was); was = at; }
+        state.b = lerp(TUNE.bFrom, TUNE.bTo, (at - L.railFrom) / (L.railTo - L.railFrom));
+        ledger(); wake();
+      },
+      drop() { state.blockDrag = false; el.block.classList.remove('held'); pullBlock(dir || (state.b > 5 ? 1 : -1)); },
+      tap(e) { if (e.detail < 2) pullBlock(state.play ? -state.play : state.developed ? -1 : 1); }, /* a double click is one pull */
     });
-    const drop = (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const g = grab; grab = null; if (!g.live) return;
-      state.blockDrag = false; el.block.classList.remove('held'); el.block.skip = true; setTimeout(() => { el.block.skip = false; }, 60);
-      pullBlock(g.dir || (state.b > 5 ? 1 : -1));
-    };
-    el.block.addEventListener('pointerup', drop); el.block.addEventListener('pointercancel', drop);
-    el.block.addEventListener('click', () => { if (!el.block.skip) pullBlock(state.play ? -state.play : state.developed ? -1 : 1); });
-    el.block.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); if (state.play || (d > 0) !== state.developed) pullBlock(d); } });
+    el.block.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); if (!hand && (state.play || (d > 0) !== state.developed)) pullBlock(d); } });
   }
 
   /* One small tug on the block so it reads as something that slides. */
   function hint() {
-    if (still.matches || state.line || state.moves || state.open || state.drag) return;
+    if (still.matches || state.line || state.moves || state.open || hand) return;
     el.block.classList.add('tug'); setTimeout(() => el.block.classList.remove('tug'), 900);
   }
 
