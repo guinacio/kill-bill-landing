@@ -7,13 +7,12 @@
 <meta name="description" content="The ten chapters of Kill Bill as ten strips of film on a light table. Pull the block across and they re-cut themselves from the order the films play them into the order they happened, by our reading.">
 <meta name="theme-color" content="#0e1118">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0b0b'/%3E%3Cpath d='M3 10h7v22H3zM12.500 0h7v24h-7zM22 6h7v26h-7z' fill='%23ffc905'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../cinematic/cinema.css">
-<script defer src="../cinematic/cinema.js" data-theme="order"></script>
 <script>
 /* the bench stays dark until it is laid out; if it never is, the plain written version shows instead */
 (function (root) { root.className = 'js'; setTimeout(function () { if (!root.classList.contains('ready')) root.className = ''; }, 6000); })(document.documentElement);
 </script>
 <link rel="stylesheet" href="style.css">
+<script defer src="../cinematic/cinema.js" data-theme="order"></script>
 <script defer src="data.js"></script>
 <script defer src="cut.js"></script>
 <script defer src="art.js"></script>
@@ -28,12 +27,12 @@
 
   <header class="head">
     <h1>Kill Bill, out of&nbsp;order</h1>
-    <p id="state">Original screening order.</p>
+    <p id="state">The ten chapters, as the films play them.</p>
   </header>
 
   <div class="rail" id="rail">
-    <p class="track track-pull" id="track-pull">Drag the splice to arrange the story chronologically</p>
-    <p class="track track-push" id="track-push" aria-hidden="true">Drag it back for the original edit</p>
+    <p class="track track-pull" id="track-pull">Pull the block across to put them in the order they happened</p>
+    <p class="track track-push" id="track-push" aria-hidden="true">Push it back for the order the films play them</p>
   </div>
 
   <ol id="strips">
@@ -41,77 +40,77 @@
       <article class="note" id="note-1">
         <h2>2</h2>
         <p class="place">Chapter One, Volume&nbsp;1. Played first. Happened seventh, by our reading.</p>
-        <p class="text">Vernita Green is second on the list, but first on screen. O-Ren’s name is already crossed out. Before we know a thing about the Tokyo fight, we know its result. Tarantino bets the fight will still be worth watching.</p>
+        <p class="text">The first name we see crossed off is the second one on the list. O-Ren’s is already struck through on the line above it, so Volume&nbsp;1 gives away its own finale before chapter two. Nobody minds. You are told the ending and then made to wait for it, which is how both films work.</p>
       </article>
     </li>
     <li data-ch="2">
       <article class="note" id="note-2">
         <h2>The Blood-Splattered Bride</h2>
         <p class="place">Chapter Two, Volume&nbsp;1. Played second. Happened fourth, by our reading.</p>
-        <p class="text">The police arrive at Two Pines and find a room full of questions. The Bride spends four years in a coma; the film waits until Volume&nbsp;2 to show the wedding rehearsal itself.</p>
+        <p class="text">The aftermath arrives four chapters ahead of the event. We walk in with the police, count the damage and are not told what was said beforehand. Then four years pass in a coma. By the time Volume&nbsp;2 goes back to that chapel, you have been carrying the bill for a whole film.</p>
       </article>
     </li>
     <li data-ch="3">
       <article class="note" id="note-3">
         <h2>The Origin of O-Ren</h2>
         <p class="place">Chapter Three, Volume&nbsp;1. Played third. Happened first, by our reading.</p>
-        <p class="text">Production&nbsp;I.G and Kazuto Nakazawa tell O-Ren’s childhood in animation. Giving an adversary a chapter of her own changes the terms of the eventual showdown.</p>
+        <p class="text">The oldest chapter in the story is the only one that is drawn: Production&nbsp;I.G animated it, Kazuto Nakazawa directed it. It stops a revenge film to give the enemy the better grievance. Two chapters later you want both of them to win, and only one can.</p>
       </article>
     </li>
     <li data-ch="4">
       <article class="note" id="note-4">
         <h2>The Man from Okinawa</h2>
         <p class="place">Chapter Four, Volume&nbsp;1. Played fourth. Happened fifth, by our reading.</p>
-        <p class="text">An awkward lunch becomes a conversation about Bill. The swordsmith’s decision takes up almost the whole chapter; the delay is what makes the next one feel so sudden.</p>
+        <p class="text">A comedy about bad service that turns, without raising its voice, into a vow. It runs straight on into the next chapter, one of only two joins in both films that do. The pace is a courtesy: you are being allowed to sit down before the Blue Leaves.</p>
       </article>
     </li>
     <li data-ch="5">
       <article class="note" id="note-5">
         <h2>Showdown at House of Blue Leaves</h2>
         <p class="place">Chapter Five, Volume&nbsp;1. Played fifth. Happened sixth, by our reading.</p>
-        <p class="text">The first chapter spoiled the result, so the film spends its finale on the difficulty of getting there. In most editions the image goes black and white during the fight. The single-film cut retains the colour.</p>
+        <p class="text">The end of a film and the middle of a story. Chapter one already showed who wins, so the only question left is how, and it takes its time answering. Most releases drain the colour partway, to keep an R rating and to nod to kung fu films on 1970s television. The single-film version leaves it in.</p>
       </article>
     </li>
     <li data-ch="6">
       <article class="note" id="note-6">
         <h2>Massacre at Two Pines</h2>
         <p class="place">Chapter Six, Volume&nbsp;2. Played sixth. Happened third, by our reading.</p>
-        <p class="text">A wedding rehearsal first seen as a crime scene becomes a conversation between two people who used to love each other. The camera pulls away as the catastrophe unfolds.</p>
+        <p class="text">Volume&nbsp;2 starts by walking back to the wound. The outcome has been known for a whole film, so there is nothing to do but listen to two people being polite to each other. It may be the most frightening conversation in either volume. When the moment comes, the camera leaves.</p>
       </article>
     </li>
     <li data-ch="7">
       <article class="note" id="note-7">
         <h2>The Lonely Grave of Paula Schultz</h2>
         <p class="place">Chapter Seven, Volume&nbsp;2. Played seventh. Happened eighth, by our reading.</p>
-        <p class="text">Budd has managed what the Tokyo underworld could not. The Bride is underground when Menke cuts away to a chapter that seems, at first, to have nothing to do with her predicament.</p>
+        <p class="text">Budd, third on the list, is the one who beats her. It ends underground, in the dark, with no way out that anyone has mentioned. So the film does something very rude. It leaves her there and tells you about her teacher.</p>
       </article>
     </li>
     <li data-ch="8">
       <article class="note" id="note-8">
         <h2>The Cruel Tutelage of Pai Mei</h2>
         <p class="place">Chapter Eight, Volume&nbsp;2. Played eighth. Happened second, by our reading.</p>
-        <p class="text">We meet Pai Mei only when her training matters most. The flashback supplies an answer to a problem introduced a chapter earlier, turning an old lesson into immediate suspense.</p>
+        <p class="text">Six places out, level with chapter one for the longest trip on the bench. Told in order, this would be a training story with nothing to train for. Told from inside a coffin, every sore knuckle is a tool being passed to her. You learn the way out just before she uses it.</p>
       </article>
     </li>
     <li data-ch="9">
       <article class="note" id="note-9">
         <h2>Elle and I</h2>
         <p class="place">Chapter Nine, Volume&nbsp;2. Played ninth. Happened ninth, by our reading.</p>
-        <p class="text">The fight in Budd’s trailer stays ninth in both orders. After the long detour through Pai Mei, the film settles the old grudge between the two women in a space barely large enough for them.</p>
+        <p class="text">It never moved. One trailer, two experts, no room to swing. The past comes up, an eye and a teacher, but the chapter sits exactly where it happened. After eight chapters of being thrown about, running straight feels like a threat.</p>
       </article>
     </li>
     <li data-ch="10">
       <article class="note" id="note-10">
         <h2>Face to Face</h2>
         <p class="place">Last Chapter, Volume&nbsp;2. Played last. Happened last, by our reading.</p>
-        <p class="text">There is no chapter ten on the card; it simply says Last Chapter. The destination of all those rearrangements is a conversation with Bill. The end takes five steps.</p>
+        <p class="text">The card says Last Chapter, not Ten. Two films shuffle everything else so that this can arrive in its proper place, and then it is mostly a conversation. All that cutting to reach the one thing nobody can re-cut. Then five steps.</p>
       </article>
     </li>
   </ol>
 
   <section class="verdict" aria-label="What the bench thinks of this cut">
-    <p id="remark">Two of the nine chapter joins happen in chronological order in the released versions.</p>
-    <p class="tally"><span id="tally">2 of 9 joins hold.</span> <span id="how">Drag to recut, press to read.</span> <button id="undo" type="button" hidden>Put it back</button></p>
+    <p id="remark">As released, two joins in nine run straight on, by our reading. Audiences coped.</p>
+    <p class="tally"><span id="tally">2 of 9 joins hold.</span> <span id="how">Drag to recut, press to read.</span> <button id="undo" type="button" hidden>Put it back</button> <button type="button" class="snd" data-sound="all" aria-pressed="false" hidden>Sound <span data-sound-word>off</span></button></p>
   </section>
 
   <footer>

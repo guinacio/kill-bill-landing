@@ -191,7 +191,7 @@
 
   points.forEach((b, i) => {
     let byHand = false, downAt = 0;
-    const down = () => { if (mode === 'chart' && stage.press(i)) { window.KBCinema?.cue('stamp', false); b.setAttribute('aria-pressed', 'true'); said(); } };
+    const down = () => { if (mode === 'chart' && stage.press(i)) { window.KBCinema?.cue('stamp'); b.setAttribute('aria-pressed', 'true'); said(); } };
     b.addEventListener('pointerdown', (e) => { if (e.button) return; byHand = true; downAt = performance.now(); if (mode === 'chart') { b.setPointerCapture(e.pointerId); down(); } });
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => stage.lift(i));
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stage.hover(i, true); });
@@ -209,7 +209,8 @@
 
   // Without motion a press still has its result: the drawing with your print in it.
   function pressStill(i, held) {
-    if (stage.points[i].press) return; window.KBCinema?.cue('stamp', false);
+    if (stage.points[i].press) return;
+    window.KBCinema?.cue('stamp');
     stage.settle([...stage.order(), { i, held: Math.min(held, 1.7) }], false);
     const full = stage.done.length === LAST; root.classList.toggle('released', full);
     said(); if (full) say('Five points pressed. Five steps left. They are below.');
@@ -232,7 +233,7 @@
       say('The page has stopped. Five steps left. Scroll, swipe, press Space, or use the Step button. Escape leaves.');
       $('step').focus({ preventScroll: true });
     },
-    arrive: (n) => { window.KBCinema?.cue('stamp', false); step = n; record(false); chrome(); if (n === LAST) { $('again').focus({ preventScroll: true }); } say(`${screens[n].querySelector('h2').textContent}. ${$('left').textContent}.`); },
+    arrive: (n) => { window.KBCinema?.cue('stamp'); step = n; record(false); chrome(); if (n === LAST) { $('again').focus({ preventScroll: true }); } say(`${screens[n].querySelector('h2').textContent}. ${$('left').textContent}.`); },
   };
 
   /* ---- walking ---- */
@@ -259,7 +260,7 @@
     if (canWalk()) chart(); else { read(); scrollTo(0, 0); }
     record(true); say(''); points[0].focus({ preventScroll: true });
   });
-  $('sound').addEventListener('click', (e) => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', String(on)); e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'; });
+  document.addEventListener('kb-sound', (e) => { if (sound.on !== e.detail.on) sound.toggle(); else if (sound.on) sound.ctx?.resume(); });
 
   /* ---- start ---- */
 

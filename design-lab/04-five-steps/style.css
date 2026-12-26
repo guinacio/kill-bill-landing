@@ -12,10 +12,10 @@
 @font-face { font-family: 'Grenze Fallback'; src: local('Georgia'); size-adjust: 84%; }
 
 :root {
-  --celadon: #e6c65d;
-  --ink: #1a1713;
+  --celadon: #a9c6b7;
+  --ink: #0c1915;
   --cinnabar: #b92710;
-  --slip: #fff3cc;
+  --slip: #f0f8f2;
   --m: 24px;
   --bar: calc(var(--text) + 54px);
   --vh: 100vh;
@@ -260,3 +260,7 @@ p { text-wrap: pretty; }
   .second { --size: min(63vw, 300px); }
   .mark { --e: min(150vw, 440px); }
 }
+
+/* The walk has "Sound off" in its corner; the plain reading has no corner, so it sits beside "Begin again". */
+.act.foot-sound { display: none; }
+.read-mode .act.foot-sound:not([hidden]) { display: inline-block; margin-left: 12px; }

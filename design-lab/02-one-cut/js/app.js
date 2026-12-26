@@ -197,7 +197,8 @@
 
   // ---- cutting -----------------------------------------------------------------------------------
 
-  function cutSheet(cut, by, next) { window.KBCinema?.cue('slice');
+  function cutSheet(cut, by, next) {
+    window.KBCinema?.cue('slice');
     settleRestores();
     const i = state.at;
     state.before = null;

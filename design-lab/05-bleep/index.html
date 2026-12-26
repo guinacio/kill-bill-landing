@@ -8,13 +8,12 @@
 <meta name="theme-color" content="#ffdc00">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffdc00' d='M0 0h32v32H0z'/%3E%3Cpath d='M0 11h25v11H0z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="../cinematic/cinema.css">
-<script defer src="../cinematic/cinema.js" data-theme="bleep"></script>
 <script>
 /* The honest page is the default. It is only censored if the script that can lift the bars arrives. */
 document.documentElement.className = 'setting';
 setTimeout(function () { document.documentElement.classList.remove('setting'); }, 4000);
 </script>
+<script defer src="../cinematic/cinema.js" data-theme="bleep"></script>
 <script defer src="js/tuning.js"></script>
 <script defer src="js/transcript.js"></script>
 <script defer src="js/bar.js"></script>
@@ -28,7 +27,7 @@ setTimeout(function () { document.documentElement.classList.remove('setting'); }
   <p class="strip-name">Bleep, a fan page about Kill Bill</p>
   <div class="strip-tools" hidden>
     <button type="button" class="tool" id="next"></button>
-    <button type="button" class="tool" id="sound" role="switch" aria-checked="false">Sound <span class="switch-word">off</span></button>
+    <button type="button" class="tool" id="sound" role="switch" aria-checked="false" data-sound="all">Sound <span class="switch-word" data-sound-word>off</span></button>
     <button type="button" class="tool" id="all">Lift every bar</button>
   </div>
   <div class="tally" aria-hidden="true"></div>
@@ -39,11 +38,11 @@ setTimeout(function () { document.documentElement.classList.remove('setting'); }
   <section class="pass opening">
     <h1 class="set">Her name is <mark class="cut">Beatrix</mark> <span class="kid">Kiddo.</span></h1>
     <p class="hint" hidden>Hold the bar.</p>
-    <p class="note">Bill says it in the first scene of Volume 1, and nobody bleeps him. We heard her surname before we ever learned her full name.</p>
+    <p class="note">Bill says it in the first scene of Volume 1, and nobody bleeps him. It sounded like a pet name. Now read the rest again.</p>
   </section>
 
   <section class="pass name" aria-label="The name">
-    <p class="set">In Volume 1 a bleep lands on her name every time it is spoken<mark class="cut">, except in the first scene</mark>. The film <mark class="cut">prints it on her plane ticket and</mark> keeps it out of the dialogue.</p>
+    <p class="set">In Volume 1 a bleep lands on her name every time it is spoken<mark class="cut">, except in the first scene</mark>. The film <mark class="cut">prints it on her plane ticket and</mark> trusts you not to notice.</p>
   </section>
 
   <section class="pass wedding" aria-label="The wedding">
@@ -64,11 +63,11 @@ setTimeout(function () { document.documentElement.classList.remove('setting'); }
   </section>
 
   <section class="pass fight" aria-label="The fight">
-    <p class="set">The biggest fight in Volume 1 <mark class="cut">is too red for an R rating, so in most releases it</mark> turns black and white<mark class="cut">, which is how you show that much blood without showing any. It is also done</mark> out of respect<mark class="cut">: 1970s television ran kung fu films that way. The single-film version restores the colour</mark>.</p>
+    <p class="set">The biggest fight in Volume 1 <mark class="cut">is too red for an R rating, so in most releases it</mark> turns black and white<mark class="cut">, which is how you show that much blood without showing any. It is also done</mark> out of respect<mark class="cut">: 1970s television ran kung fu films that way. The single-film version puts the red back. This page cannot. We only brought yellow, black and white</mark>.</p>
   </section>
 
   <section class="pass films" aria-label="The two films">
-    <p class="set">Kill Bill is two films<mark class="cut">. It was shot as one production, then split for release</mark>. Volume 1 opened in America on 10 October 2003 and runs 111 minutes. Volume 2 opened on 16 April 2004 and runs 137. Volume 1 ends with Bill asking a question<mark class="cut">: does she know that her daughter is alive? Nobody tells her</mark>. The second film did not arrive for six months. There is also a single-film version, shown at Cannes and then hardly anywhere until 5 December 2025, when it opened across America with an intermission. In it<mark class="cut">, because the question is gone,</mark> you find out when she does.</p>
+    <p class="set">Kill Bill is two films<mark class="cut">. It was shot as one. You paid twice</mark>. Volume 1 opened in America on 10 October 2003 and runs 111 minutes. Volume 2 opened on 16 April 2004 and runs 137. Volume 1 ends with Bill asking a question<mark class="cut">: does she know that her daughter is alive? Nobody tells her</mark>. You had six months to think about it. There is also a single-film version, shown at Cannes and then hardly anywhere until 5 December 2025, when it opened across America with an intermission. In it<mark class="cut">, because the question is gone,</mark> you find out when she does.</p>
   </section>
 
   <section class="pass kill" aria-label="The ending">

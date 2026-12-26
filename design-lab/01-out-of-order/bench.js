@@ -294,7 +294,8 @@
     return true;
   }
   /* Send the block to one end from wherever it is. It is drawn back first only when it leaves from the other end at rest. */
-  function pullBlock(dir) { window.KBCinema?.cue('splice');
+  function pullBlock(dir) {
+    window.KBCinema?.cue('splice');
     thread();
     if (still.matches || resting(dir)) finish(dir > 0);
     else if (state.play !== dir) {

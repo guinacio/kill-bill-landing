@@ -13,7 +13,7 @@
   };
 
   /* Ink colours as seen on the bench. For WebGL the texture stores ink amounts instead: see INKS. */
-  const NEGATIVE = { B: '#f7ca10', Y: '#161410', R: '#a91b18', S: '#0e1218' };
+  const NEGATIVE = { B: '#ee7a2b', Y: '#192a6b', R: '#0c5a5e', S: '#0a0f22' };
   const POSITIVE = { B: '#0c0b0b', Y: '#ffc905', R: '#e8311a', S: '#f6f5f0' };
   const INKS = { B: '#000', Y: '#f00', R: '#0f0', S: '#00f' };
 

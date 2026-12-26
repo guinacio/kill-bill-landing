@@ -306,7 +306,7 @@
     climbBase += s0.climb - s1.climb; panBase += s0.pan - s1.pan;
     away = { t: 0, s: s0 }; shown = end; go(end);
   }
-  function turnTo(deg) { window.KBCinema?.cue('turn', false); if (calmNow) { manual = deg; dirty = true; return; } enterTurn(); go(yFor(deg)); dirty = true; }
+  function turnTo(deg) { window.KBCinema?.cue('turn'); if (calmNow) { manual = deg; dirty = true; return; } enterTurn(); go(yFor(deg)); dirty = true; }
 
   const pointerDeg = (e) => Math.atan2(e.clientX - pivot[0], -(e.clientY - pivot[1])) / RAD;
   hand.addEventListener('pointerdown', (e) => {
@@ -327,7 +327,8 @@
   const letGo = (e) => {
     if (!grip || e.pointerId !== grip.id) return;
     const g = grip; grip = null; root.classList.remove('turning');
-    if (!g.moved) return; window.KBCinema?.cue('turn', false);
+    if (!g.moved) return;
+    window.KBCinema?.cue('turn');
     const aim = clamp(g.deg + clamp(g.v, -0.35, 0.35) * 110, 0, 90);
     settle(g.deg, aim < TUNE.snapDeg ? 0 : aim > 90 - TUNE.snapDeg ? 90 : aim);
   };
