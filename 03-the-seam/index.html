@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ede3cd' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23161d41' d='M0 0h24L8 32H0z'/%3E%3Cpath fill='%23d4411b' d='M32 32H12L28 0h4z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js');</script>
+<script defer src="../cinematic/cinema.js" data-theme="seam"></script>
 <script defer src="plates.js"></script>
 <script defer src="press.js"></script>
 <script defer src="letters.js"></script>
@@ -32,7 +33,7 @@
         <h1>Kill Bill, Volume&nbsp;1 and Volume&nbsp;2</h1>
         <p>Programme notes from The Quarter, a repertory cinema that exists only on this page.</p>
       </div>
-      <p class="cover-claim">Shot as one film, released as two. The first stands up. The second lies down.</p>
+      <p class="cover-claim">Shot as one film, released as two. The first stands up. The second lies down. <button type="button" class="cover-sound" data-sound="all" aria-pressed="false" hidden>Sound <span data-sound-word>off</span></button></p>
     <nav class="cover-line" aria-label="Running order">
       <ul>
         <li><a href="#volume-1"><b class="tall">Volume 1</b> 111 min</a></li>
@@ -175,7 +176,7 @@
   <div class="small-print">
     <p class="unofficial">An unofficial fan page. Not affiliated with or endorsed by the makers of Kill Bill.</p>
     <p>Two inks, night indigo and rust, on raw stock. The forest and the lake are our own pictures and belong to no film. The Quarter and Ilda Quaresma are invented. Set in Anybody by Tyler Finck and Besley by Owen Earl, both under the SIL Open Font License.</p>
-    <p class="colophon-tools"><button type="button" id="still">Hold the snow</button> <a href="#top">Back to upright</a></p>
+    <p class="colophon-tools"><button type="button" id="still">Hold the snow</button> <button type="button" data-sound="all" aria-pressed="false" hidden><span>Sound <span data-sound-word>off</span></span></button> <a href="#top">Back to upright</a></p>
   </div>
 </footer>
 </body>

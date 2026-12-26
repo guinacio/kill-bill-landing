@@ -13,6 +13,7 @@
 document.documentElement.className = 'setting';
 setTimeout(function () { document.documentElement.classList.remove('setting'); }, 4000);
 </script>
+<script defer src="../cinematic/cinema.js" data-theme="bleep"></script>
 <script defer src="js/tuning.js"></script>
 <script defer src="js/transcript.js"></script>
 <script defer src="js/bar.js"></script>
@@ -26,7 +27,7 @@ setTimeout(function () { document.documentElement.classList.remove('setting'); }
   <p class="strip-name">Bleep, a fan page about Kill Bill</p>
   <div class="strip-tools" hidden>
     <button type="button" class="tool" id="next"></button>
-    <button type="button" class="tool" id="sound" role="switch" aria-checked="false">Sound <span class="switch-word">off</span></button>
+    <button type="button" class="tool" id="sound" role="switch" aria-checked="false" data-sound="all">Sound <span class="switch-word" data-sound-word>off</span></button>
     <button type="button" class="tool" id="all">Lift every bar</button>
   </div>
   <div class="tally" aria-hidden="true"></div>

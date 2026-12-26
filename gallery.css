@@ -31,7 +31,7 @@ i { font-style: normal; }
 .order i { display: inline-block; transition: transform var(--quick); }
 
 .cut { background: #ea3f1f; }
-.sheet { position: absolute; inset: -14px -12px; display: block; background: #f5f6f4; transition: transform var(--quick); }
+.sheet { position: absolute; inset: -14px -12px; display: block; background: #f4d347; transition: transform var(--quick); }
 .sheet:first-child { clip-path: polygon(0 0, 86% 0, 0 64%); }
 .sheet + .sheet { clip-path: polygon(0 calc(64% - .6px), 86% -.6px, 100% 0, 100% 100%, 0 100%); }
 .cut .title { font-family: Cut, Impact, sans-serif; }
@@ -132,3 +132,10 @@ i { font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   *, *::after { transition: none !important; }
 }
+
+/* ---------- the sound switch, set as part of the strapline ---------- */
+
+header .snd { position: relative; margin: 0 0 0 1.2em; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+header .snd::after { content: ""; position: absolute; inset: -10px -8px; }
+header .snd:focus-visible { outline: 3px solid #141212; outline-offset: 4px; }
+header .snd[hidden] { display: none; }

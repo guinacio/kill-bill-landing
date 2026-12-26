@@ -114,9 +114,9 @@ html:not(.js) footer { color: var(--worn); }
 #remark { font-size: clamp(12.5px, 1.042vw, 15px); line-height: 20px; font-weight: 500; font-stretch: 87.5%; text-wrap: pretty; min-height: 60px; }
 .tally { font-size: 12px; line-height: 17px; color: var(--worn); }
 #tally { color: var(--engraved); font-weight: 700; }
-#undo { color: var(--engraved); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--yellow); text-underline-offset: 4px; position: relative; white-space: nowrap; }
-#undo::after { content: ''; position: absolute; inset: -14px -10px; }
-#undo[hidden] { display: none; }
+#undo, .tally .snd { color: var(--engraved); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--yellow); text-underline-offset: 4px; position: relative; white-space: nowrap; }
+#undo::after, .tally .snd::after { content: ''; position: absolute; inset: -14px -10px; }
+#undo[hidden], .tally .snd[hidden] { display: none; }
 .js footer { color: var(--worn); font-size: 11px; line-height: 14px; }
 .col footer { grid-column: 1 / -1; align-self: end; }
 .short #remark { line-height: 18px; min-height: 0; }

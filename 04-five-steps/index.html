@@ -15,6 +15,7 @@ if (location.protocol !== 'file:') ['grenze-gotisch', 'grenze-400'].forEach(func
 });
 </script>
 <link rel="stylesheet" href="style.css">
+<script defer src="../cinematic/cinema.js" data-theme="steps"></script>
 <script defer src="js/tuning.js"></script>
 <script defer src="js/glyphs.js"></script>
 <script defer src="js/terrain.js"></script>
@@ -108,7 +109,7 @@ if (location.protocol !== 'file:') ['grenze-gotisch', 'grenze-400'].forEach(func
       <div class="text" data-quiet="80">
         <h2 id="h-steps">Five steps</h2>
         <p>A contour line never ends. It closes on itself or it runs off the map. Here they have been running out, a few with every step. The last one came with you all the way, and it stops.</p>
-        <p class="js-only"><button type="button" class="act" id="again">Begin again</button></p>
+        <p class="js-only"><button type="button" class="act" id="again">Begin again</button> <button type="button" class="act quiet foot-sound" data-sound="all" aria-pressed="false" hidden><span>Sound <span data-sound-word>off</span></span></button></p>
       </div>
       <footer class="foot" data-quiet="60">
         <p>An unofficial fan page. Not affiliated with or endorsed by the makers of Kill Bill.</p>
@@ -124,7 +125,7 @@ if (location.protocol !== 'file:') ['grenze-gotisch', 'grenze-400'].forEach(func
     <div class="controls" data-quiet="60">
       <button type="button" class="act" id="step" hidden>Step</button>
       <a class="act quiet" id="leave" href="#names">Read it without pressing</a>
-      <button type="button" class="act quiet" id="sound" aria-pressed="false">Sound off</button>
+      <button type="button" class="act quiet" id="sound" data-sound="all" aria-pressed="false"><span>Sound <span data-sound-word>off</span></span></button>
     </div>
   </nav>
 </div>

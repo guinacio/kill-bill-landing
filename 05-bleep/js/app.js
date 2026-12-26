@@ -11,7 +11,7 @@
 
   const bars = [];
   const passes = $$('.pass');
-  const ui = { next: $('#next'), sound: $('#sound'), all: $('#all'), tally: $('.tally'), say: $('#say'), hint: $('.hint'), codaDown: $('.coda-down'), codaText: $('.coda-down span'), find: $('#find') };
+  const ui = { next: $('#next'), all: $('#all'), tally: $('.tally'), say: $('#say'), hint: $('.hint'), codaDown: $('.coda-down'), codaText: $('.coda-down span'), find: $('#find') };
   let phase = 'barred';               // barred | leaving | honest
 
   const down = () => bars.filter((b) => b.state === 'down');
@@ -101,6 +101,7 @@
       bleep(bar, 260);
     },
     keep(bar) {
+      window.KBCinema?.cue('uncover');
       bar.retire();
       const n = down().length;
       ui.hint.textContent = n ? 'That one stays off.' : '';
@@ -113,6 +114,7 @@
   async function letGo() {
     if (phase !== 'barred') return;
     phase = 'leaving';
+    window.KBCinema?.cue('uncover');
     refresh();
     await wait(T.beat);
     let cut = false;
@@ -241,12 +243,9 @@
       m.style.flexGrow = Math.max(6, b.text.length);
       ui.tally.append(m);
     }
-    ui.sound.addEventListener('click', () => {
-      const now = !B.tone.on;
-      B.tone.set(now);
-      ui.sound.setAttribute('aria-checked', String(now));
-      ui.sound.querySelector('.switch-word').textContent = now ? 'on' : 'off';
-      if (now) B.tone.blip(300);
+    document.addEventListener('kb-sound', (e) => {
+      B.tone.set(e.detail.on);
+      if (e.detail.on && e.detail.byUser) B.tone.blip(300);
     });
     ui.all.addEventListener('click', () => { if (phase === 'barred') letGo(); else if (phase === 'honest') putBack(); });
     /* From where the last press left the page, the next bar in order. From anywhere else, the first one in view or below. */

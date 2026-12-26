@@ -215,3 +215,10 @@ html:not(.js) :is(.prompts, .ask, .card, .clock, .colophon-tools button, .booth-
   .panned .note { padding-top: 14px; min-width: 0; }
 }
 @media (max-height: 430px) and (min-width: 560px) { #pace { display: none; } }
+
+/* The sound switch: a line of small print on the cover, and one of the page tools in the colophon. */
+.cover-sound { position: relative; font: inherit; color: inherit; background: none; border: 0; padding: 0; margin-left: .5em; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; cursor: pointer; }
+.cover-sound::after { content: ""; position: absolute; inset: -10px -6px; }
+.cover-sound[hidden], .colophon-tools button[hidden] { display: none; }
+/* Three tools in the stacked column take the room two took, so the colophon keeps its height. */
+@media (min-width: 900px) { .colophon-tools:has([data-sound]:not([hidden])) > * { min-height: 29px; padding-block: 3px; } }

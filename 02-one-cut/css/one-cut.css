@@ -5,8 +5,8 @@
 
 /* Three papers, one ink. */
 :root {
-  --white: #f5f6f4;
-  --vermilion: #ea3f1f;
+  --white: #f4d347;
+  --vermilion: #c83729;
   --black: #141212;
   --ink-black: #0e0c0c;
   --slug: 56px;
@@ -408,4 +408,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
 
 @media (prefers-reduced-motion: reduce) {
   .js .nick, .is-arriving .shot, .is-arriving .g, .is-arriving .v2 { animation: none !important; }
+}
+
+/* The sound switch is one more quiet item in the printer's margin. */
+.hands .snd { white-space: nowrap; }
+.hands .snd[hidden] { display: none; }
+/* Where the sheets are numbers, the sound item stacks its two words and the numbers close up to let it in. */
+@media (max-width: 500px) {
+  .index a { min-width: min(44px, 9.8vw); }
+  .hands .snd { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 36px; padding: 0 1px 2px; font-size: 11px; line-height: 13px; }
+  .hands .snd[hidden] { display: none; }
 }

@@ -15,6 +15,7 @@ if (location.protocol !== 'file:') ['dela-gothic-one', 'zen-kaku-500', 'zen-kaku
 });
 </script>
 <link rel="stylesheet" href="css/one-cut.css">
+<script defer src="../cinematic/cinema.js" data-theme="cut"></script>
 <script defer src="js/geometry.js"></script>
 <script defer src="js/motion.js"></script>
 <script defer src="js/picture.js"></script>
@@ -128,6 +129,7 @@ if (location.protocol !== 'file:') ['dela-gothic-one', 'zen-kaku-500', 'zen-kaku
     <li><a href="#yours"><span class="n" aria-hidden="true">6</span><span class="l">Yours</span></a></li>
   </ol>
   <div class="hands js-only">
+    <button type="button" class="act quiet snd" data-sound="all" aria-pressed="false" hidden>Sound <span data-sound-word>off</span></button>
     <button type="button" class="act quiet" id="back" disabled><span class="long">Put it back</span><span class="short">Back</span></button>
     <button type="button" class="act" id="cut" aria-describedby="cut-help"><span class="long">Cut it</span><span class="short">Cut</span></button>
     <span class="vh" id="cut-help">Space or Enter cuts. Arrow keys aim the line first. Backspace puts the last sheet back.</span>

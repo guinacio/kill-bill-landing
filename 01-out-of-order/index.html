@@ -12,6 +12,7 @@
 (function (root) { root.className = 'js'; setTimeout(function () { if (!root.classList.contains('ready')) root.className = ''; }, 6000); })(document.documentElement);
 </script>
 <link rel="stylesheet" href="style.css">
+<script defer src="../cinematic/cinema.js" data-theme="order"></script>
 <script defer src="data.js"></script>
 <script defer src="cut.js"></script>
 <script defer src="art.js"></script>
@@ -109,7 +110,7 @@
 
   <section class="verdict" aria-label="What the bench thinks of this cut">
     <p id="remark">As released, two joins in nine run straight on, by our reading. Audiences coped.</p>
-    <p class="tally"><span id="tally">2 of 9 joins hold.</span> <span id="how">Drag to recut, press to read.</span> <button id="undo" type="button" hidden>Put it back</button></p>
+    <p class="tally"><span id="tally">2 of 9 joins hold.</span> <span id="how">Drag to recut, press to read.</span> <button id="undo" type="button" hidden>Put it back</button> <button type="button" class="snd" data-sound="all" aria-pressed="false" hidden>Sound <span data-sound-word>off</span></button></p>
   </section>
 
   <footer>
