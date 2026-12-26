@@ -26,7 +26,7 @@
       this.pulse.onbeat = () => { if (this.audible) sound.beat(this.step ? 0.3 + this.step.to * 0.14 : 0); };
       this.camera = { x: 0, y: 0, roll: 0 };
       this.quiet = []; this.marks = []; this.end = null; this.top = 0;   // where the chart's text ends
-      this.lag = 0; this.on = {};
+      this.lag = 0; this.frozen = null; this.on = {};
       this.reset();
       if (this.field) this.field.onrestore = () => this.redraw();
     }
@@ -34,16 +34,19 @@
     /* ---- state ---- */
 
     reset() {
-      this.done = []; this.miss = null; this.step = null; this.lean = null; this.stopAt = null; this.held = false;
+      this.thaw();
+      this.done = []; this.miss = null; this.step = null; this.lean = null; this.stopAt = null;
       this.points = (this.points || [0, 1, 2, 3, 4].map((i) => ({ i, tittle: i === 0 }))).map((p) => ({ ...p, press: null, hover: 0, over: false }));
-      this.base = T.weightGone; this.letGoAt = null; this.gone = false; this.audible = true;
+      this.base = T.weightGone; this.letGoAt = null; this.audible = true;
       this.enterAt = null; this.entered = false;
       this.pulse.stop(); this.pulse.last = this.pulse.before = -10;
       Object.assign(this.camera, { x: 0, y: 0, roll: 0 });
       if (this.w) this.place();
     }
 
-    clock() { return performance.now() / 1000 - this.lag; }
+    // Seconds of the page's own time. It does not pass during the stop, whatever hands do meanwhile.
+    clock() { return this.frozen ? this.frozen.at : performance.now() / 1000 - this.lag; }
+    get held() { return !!this.frozen; }
 
     // Draw the lines outward from the heart, then start the pulse.
     enter() { this.enterAt = this.clock(); this.pulse.start(this.enterAt + T.pulse.enter * 0.8, T.pulse.bpm[0]); this.wake(); }
@@ -52,7 +55,7 @@
     settle(order, hollow) {
       const t = this.clock(); this.reset(); this.entered = true;
       order.forEach(({ i, held }) => this.put(this.points[i], t - 60, held));
-      this.gone = hollow; this.letGoAt = hollow ? t - 60 : null;
+      this.letGoAt = hollow ? t - 60 : null;
       this.base = order.length === 5 ? (hollow ? T.weightGone : T.weightFull) : T.pulse.weight[order.length];
     }
 
@@ -60,13 +63,13 @@
 
     /* ---- measures ---- */
 
-    layout(w, h) {
+    layout(w, h, shape) {
       this.w = w; this.h = h; this.full = Math.min(2, window.devicePixelRatio || 1); this.moving = this.moving || this.full;
-      this.shape = w / h > 0.82 ? 'wide' : 'tall';
+      this.shape = shape;
       this.unit = Math.sqrt(w * h); this.reach = T.press.reach * this.unit;
       this.large = Math.max(1, this.unit / T.desk);   // lines and clearings grow on screens larger than the one they were drawn on
       this.crop = T.crop(w, h);
-      FS.terrain.shape(this.shape);
+      FS.terrain.shape(this.shape, this.crop[0]);
       if (this.field) { this.field.size(w, h, this.full); this.field.survey(); }
       this.word.size(w, h, this.full);
       const f = T.word[this.shape];
@@ -155,7 +158,7 @@
 
     wake() { if (!this.raf) this.raf = requestAnimationFrame(() => this.tick()); }
     sleep() { cancelAnimationFrame(this.raf); this.raf = 0; }
-    redraw() { this.dirty = true; this.wake(); }
+    redraw() { if (this.held) this.draw(this.clock(), true); else { this.dirty = true; this.wake(); } }
 
     tick() {
       this.raf = 0;
@@ -203,10 +206,16 @@
     }
 
     hold() {
-      this.held = true; this.stopAt = null; this.sleep(); this.sound.cut();
-      const from = performance.now(); this.on.stop();
-      const wait = () => { if (performance.now() - from < T.stop.still) { requestAnimationFrame(wait); return; } this.lag += (performance.now() - from) / 1000; this.held = false; this.letGo(); };
-      requestAnimationFrame(wait);
+      const stop = { at: this.clock(), from: performance.now() };
+      this.frozen = stop; this.stopAt = null; this.sleep(); this.sound.cut(); this.on.stop();
+      const wait = () => { if (performance.now() - stop.from < T.stop.still) stop.raf = requestAnimationFrame(wait); else { this.thaw(); this.letGo(); } };
+      stop.raf = requestAnimationFrame(wait);
+    }
+    // Time goes on from where it stood. Leaving the chart during the stop calls the stop off.
+    thaw() {
+      if (!this.frozen) return;
+      cancelAnimationFrame(this.frozen.raf);
+      this.lag += (performance.now() - this.frozen.from) / 1000; this.frozen = null;
     }
 
     letGo() {
@@ -252,12 +261,13 @@
 
     /* ---- stills, for the plain page ---- */
 
-    still(canvas, n, w, h, { quiet, marks, end }) {
+    // drop: how far the chart's prints lie from where this section's own height would put them
+    still(canvas, n, w, h, { quiet, marks, end, drop }) {
       const t = this.clock(), f = this.field, done = this.done.map((p) => this.shapePress(p, t)), waiting = this.points.filter((p) => !p.press);
       if (n === 0) this.word.draw({ base: this.base, presses: done, points: waiting, reach: this.reach, swell: () => 0, dabs: f ? [] : done });
       if (!f) return;
       f.size(w, h, Math.min(this.full, 1.5));
-      const presses = n < 2 ? [...done, ...waiting.map((p) => FS.paper.rest(p.x, p.y, this.restRadius(p)))] : marks;
+      const presses = n < 2 ? [...done, ...waiting.map((p) => FS.paper.rest(p.x, p.y, this.restRadius(p)))].map((p) => ({ ...p, y: p.y + drop })) : marks;
       f.draw({ camera: { x: 0, y: n * h, roll: 0 }, crop: this.crop, presses, reach: this.reach, quiet, beat: [9, 9, 0], heart: [0, 0, 1], slack: 0, heavy: this.large ** 0.7, reveal: [1e6, 1, 1], end, thread: this.done.length === 5 || n ? 1 : 0 });
       canvas.width = f.canvas.width; canvas.height = f.canvas.height;
       canvas.getContext('2d').drawImage(f.canvas, 0, 0);

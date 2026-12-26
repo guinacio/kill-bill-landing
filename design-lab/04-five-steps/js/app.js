@@ -2,17 +2,18 @@
  * Three ways to be on this page:
  *   chart  the five points, waiting to be pressed
  *   walk   the last press has landed; step 0 is still the chart, then five steps, then nothing
- *   read   an ordinary document with everything in it: no scripts, reduced motion, Escape, or by choice
+ *   read   an ordinary document with everything in it: no scripts, reduced motion, too small a screen,
+ *          Escape, or by choice
  * The browser's history holds one entry for each, so Back always leads out.
  */
 (function (FS) {
   'use strict';
   const root = document.documentElement, $ = (id) => document.getElementById(id);
-  const css = getComputedStyle(root), ink = (n) => css.getPropertyValue('--' + n).trim();
-  const palette = { ink: ink('ink'), cinnabar: ink('cinnabar'), slip: ink('slip'), ground: ink('celadon') };
+  const css = getComputedStyle(root), styled = (n) => css.getPropertyValue('--' + n).trim();
+  const palette = { ink: styled('ink'), cinnabar: styled('cinnabar'), slip: styled('slip'), ground: styled('celadon') };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const screens = [...document.querySelectorAll('.screen')], points = [...document.querySelectorAll('.point')];
-  const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'], ORDER = ['first', 'second', 'third', 'fourth', 'fifth'];
+  const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
   const LAST = 5, STOP_TOP = 0.082, STOP_LEAN = 0.006;   // the full stop's upper corner, in em from its centre
 
   const sound = new FS.Sound();
@@ -25,12 +26,16 @@
   const entry = () => ({ mode, step, order: stage.order() });
   const record = (push, hash) => { try { history[push ? 'pushState' : 'replaceState'](entry(), '', hash == null ? location.pathname + location.search : hash); } catch (e) { try { history[push ? 'pushState' : 'replaceState'](entry(), ''); } catch (e2) { /* a frame without history */ } } };
 
+  const linked = () => screens.some((x) => '#' + x.id === location.hash && x.id !== 'chart');
+  const canWalk = () => !calm.matches && styled('room') === 'yes';
+  const reached = (n) => screens[Math.max(1, n)];
+
   function show(s) {
+    const walking = !!s && s.mode === 'walk';
     // A page that has ended begins again when it is reloaded.
-    if (!mode && s && s.mode === 'walk' && s.step === LAST && performance.getEntriesByType('navigation')[0]?.type === 'reload') return chart();
-    if (s && s.mode === 'walk') return walkAt(s.step, s.order);
-    if (s && s.mode === 'read' || screens.some((x) => '#' + x.id === location.hash && x.id !== 'chart') || calm.matches) return read(s ? s.order : []);
-    chart();
+    if (walking && !mode && s.step === LAST && performance.getEntriesByType('navigation')[0]?.type === 'reload') return canWalk() ? chart() : read();
+    if (walking ? !canWalk() : s && s.mode === 'read' || linked() || !canWalk()) return read(s ? s.order : [], walking ? reached(s.step) : null);
+    if (walking) walkAt(s.step, s.order); else chart();
   }
   addEventListener('popstate', (e) => show(e.state));
 
@@ -72,7 +77,7 @@
     count(walking && step > 0);
     $('step').hidden = !walking || step === LAST;
     $('leave').textContent = walking ? 'Leave the walk' : 'Read it without pressing';
-    $('leave').href = '#' + screens[Math.max(1, step)].id;
+    $('leave').href = '#' + reached(step).id;
     screens.forEach((s, i) => { s.inert = mode !== 'read' && i !== step; });
     points.forEach((b, i) => { b.setAttribute('aria-pressed', String(!!stage.points[i].press)); b.disabled = walking || (mode === 'read' && stage.done.length === LAST); });
   }
@@ -95,21 +100,28 @@
   /* ---- measuring: what the lines have to go around ---- */
 
   function boxes(screen, n, top) {
-    const o = screen.getBoundingClientRect(), h = screen.offsetHeight;
-    const softness = (el) => (stage.shape === 'tall' && el.dataset.quietTall) || el.dataset.quiet;
-    const list = [...screen.querySelectorAll('[data-quiet], [data-quiet-tall]')].filter((el) => +softness(el));
-    if (mode !== 'read') list.push(...[...document.querySelectorAll('.hud [data-quiet]')].filter((el) => (el.classList.contains('count') ? n > 0 : n < 3 || stage.shape === 'tall')));
+    const o = screen.getBoundingClientRect(), h = screen.offsetHeight, w = o.width, pad = (2 + n * 3) * stage.large;
+    const own = 'quiet' + stage.shape[0].toUpperCase() + stage.shape.slice(1), softness = (el) => el.dataset[own] || el.dataset.quiet || 0;
+    const quiet = (from) => [...from.querySelectorAll('[data-quiet], [data-quiet-tall], [data-quiet-low]')].filter((el) => +softness(el));
+    const list = quiet(screen);
+    if (mode !== 'read') list.push(...quiet(document.querySelector('.hud')).filter((el) => (el.classList.contains('count') ? n > 0 : n < 3 || stage.shape !== 'wide')));
     const all = list.map((el) => {
       const b = el.getBoundingClientRect(), hud = !!el.closest('.hud'), z = hud ? { left: 0, top: 0 } : o; if (!b.width || !b.height) return null;
-      const pad = (2 + n * 3) * stage.large, soft = softness(el) * (n < LAST ? 1 + n * 0.22 : 1) * stage.large, off = 240, w = o.width;
+      const soft = softness(el) * (n < LAST ? 1 + n * 0.22 : 1) * stage.large, off = 240;
       let l = b.left - z.left - pad, r = b.right - z.left + pad, t = b.top - z.top - pad, d = b.bottom - z.top + pad;
       const x = (l + r) / 2, y = (t + d) / 2;
       // A clearing that touches the edge of the screen runs on past it, or the lines would frame it.
-      if (l < 60) l -= off; if (r > w - 60) r += off; if (t < 60 && n === 0) t -= off; else if (hud && t < 60 && stage.shape === 'wide') t = -10;
+      if (l < 60) l -= off; if (r > w - 60) r += off; if (t < 60 && n === 0) t -= off; else if (hud && t < 60 && stage.shape !== 'tall') t = -10;
       return { hud, x: (l + r) / 2, y: (t + d) / 2 + top, hw: (r - l) / 2, hh: (d - t) / 2, soft, level: Math.floor(stage.heightAt(x, y + top, h)) + 0.5 };
     }).filter(Boolean);
-    // The controls sit close above the text on tall screens: one clearing, not two with lines caught between.
-    for (const c of all) if (c.hud) for (const b of all) if (!b.hud && Math.abs(b.y - c.y) - b.hh - c.hh < 40 && Math.abs(b.x - c.x) < b.hw + c.hw) c.level = b.level;
+    // Clearings one above the other that touch are one clearing and need one level, or lines are caught between them.
+    // So are the controls and the text close below them on tall screens.
+    all.forEach((c, i) => {
+      const near = all.slice(0, i).find((b) => Math.abs(b.y - c.y) - b.hh - c.hh < (c.hud ? 40 : 0) && Math.abs(b.x - c.x) < b.hw + c.hw - 2 * pad);
+      if (near) c.level = near.level;
+    });
+    // Line zero comes down between the counter and the controls to its full stop, not round the far side of either.
+    if (n === LAST) for (const c of all) if (c.hud) c.level = c.x > w / 2 ? Math.max(c.level, 0.5) : Math.min(c.level, -0.5);
     return all;
   }
 
@@ -134,7 +146,7 @@
     const w = mode === 'read' ? root.clientWidth : innerWidth, h = mode === 'read' ? $('chart').offsetHeight : $('stage').clientHeight;
     const was = $('world').style.transform; $('world').style.transform = 'none'; root.classList.add('measuring');
     const lead = document.querySelector('.lead'); stage.top = lead.offsetTop + lead.offsetHeight;
-    stage.layout(w, h); sign();
+    stage.layout(w, h, styled('shape')); sign();
     if (mode !== 'read') {
       stage.quiet = screens.flatMap((s, i) => boxes(s, i, i * h));
       posts(w, h);
@@ -156,15 +168,22 @@
   function stills() {
     if (mode !== 'read') return;
     measure();
-    const w = root.clientWidth, tall = screens.map((s) => s.offsetHeight);
+    const w = root.clientWidth, tall = screens.map((s) => s.offsetHeight), top = tall.map((_, n) => tall.slice(0, n).reduce((a, b) => a + b, 0));
+    // A section is drawn as if all were as tall as itself. drop is what that is wrong by for something on section k.
+    const drop = (n, k) => top[k] - top[n] + (n * tall[n] - k * tall[k]), on = (n, k, list) => list.map((b) => ({ ...b, y: b.y + drop(n, k) }));
     // A clearing or a mark near an edge bends lines on the next screen too, so neighbours are drawn with each other's.
-    const clear = screens.map((s, n) => boxes(s, n, n * tall[n])), bends = marks(4 * tall[4], $('points'));
+    const clear = screens.map((s, n) => boxes(s, n, n * tall[n])), posts = marks(4 * tall[4], $('points'));
     screens.forEach((s, n) => {
       const h = tall[n], c = s.querySelector('.drawing') || s.appendChild(Object.assign(document.createElement('canvas'), { className: 'drawing' }));
       c.setAttribute('aria-hidden', 'true');
-      stage.still(c, n, w, h, { quiet: clear.slice(Math.max(0, n - 1), n + 2).flat(), marks: bends, end: n === LAST ? endOfLine(n, w, h, bends, clear[n]) : null });
+      const quiet = [n - 1, n, n + 1].flatMap((k) => (clear[k] ? on(n, k, clear[k]) : [])), bends = on(n, 4, posts);
+      stage.still(c, n, w, h, { quiet, marks: bends, end: n === LAST ? endOfLine(n, w, h, bends, quiet) : null, drop: drop(n, 0) });
     });
+    drawn = proportions();
   }
+  // What the stills were drawn for. Any change to it moves the points, so any change draws them again.
+  const proportions = () => [devicePixelRatio, root.clientWidth, ...screens.map((s) => s.offsetHeight)].join();
+  let drawn = '';
 
   /* ---- pressing ---- */
 
@@ -229,7 +248,7 @@
   // Leaving puts you in the ordinary page at the step you had reached, with the rest above and below it.
   function leave() {
     if (mode === 'read' || stage.held) return;
-    const at = screens[Math.max(1, step)], order = mode === 'walk' ? stage.order() : [];
+    const at = reached(step), order = mode === 'walk' ? stage.order() : [];
     stage.sleep(); sound.cut(); say(''); read(order, at); record(true, '#' + at.id); at.focus({ preventScroll: true });
   }
 
@@ -237,23 +256,26 @@
   $('step').addEventListener('click', () => move(1));
   $('leave').addEventListener('click', (e) => { if (mode === 'read') return; e.preventDefault(); leave(); });
   $('again').addEventListener('click', () => {
-    if (calm.matches) { read(); scrollTo(0, 0); } else chart();
+    if (canWalk()) chart(); else { read(); scrollTo(0, 0); }
     record(true); say(''); points[0].focus({ preventScroll: true });
   });
   $('sound').addEventListener('click', (e) => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', String(on)); e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'; });
 
   /* ---- start ---- */
 
-  let wide = 0;
   function resize() {
-    if (mode === 'read') { if (root.clientWidth !== wide) { wide = root.clientWidth; stills(); } return; }
-    const s = step; measure(); if (!stage.step) { stage.camera.y = s * stage.h; } stage.redraw();
+    // No room for the walk any more (a phone turned, a large zoom): the same place in the plain page. The history
+    // entry still says where the visitor was, so with room again they are back there.
+    if (mode !== 'read' && !canWalk()) return read(stage.order(), mode === 'walk' ? reached(step) : null);
+    if (mode === 'read' && canWalk() && (history.state ? history.state.mode !== 'read' : !linked())) return show(history.state);
+    if (mode === 'read') { if (proportions() !== drawn) stills(); return; }
+    measure(); if (!stage.step) stage.camera.y = step * stage.h; stage.redraw();
   }
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { sound.cut(); stage.sleep(); } else if (mode !== 'read') stage.wake(); });
-  calm.addEventListener('change', () => show(null));
+  calm.addEventListener('change', resize);
 
   show(history.state);
-  record(false, location.hash || null);
+  if (mode !== 'read') record(false, location.hash || null);
   document.fonts.ready.then(() => { if (mode === 'read') stills(); else { measure(); stage.redraw(); } });
 })(window.FS);
